@@ -4,18 +4,20 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Loads distinct CS courses from the supplied Fall 2026 schedule CSV.
+ * Loads distinct courses from the supplied Fall 2026 schedule CSV.
+ * One Course per course code; each CSV row becomes a CourseSection.
  * Uses an ArrayList and linear searches so it needs no HashMap or libraries.
- * CourseSection and the full schedule importer remain separate team tasks.
+ * The major-track planner still looks up CS courses by exact code via getCourse.
  *
  * @author Andrey Motchenko
+ * @author Franklyn Forson (sections for all departments, getCourses)
  */
 public class CourseCatalog {
     private ArrayList<Course> courses;
 
     /**
-     * Reads the CSV and creates one Course per distinct CS course code.
-     * Repeated sections, rooms, and instructors do not create extra courses.
+     * Reads the CSV and creates one Course per distinct course code.
+     * Repeated sections, rooms, and instructors become additional CourseSections.
      *
      * @param filename the path to fall_2026_course_schedule.csv
      * @throws IOException if the file cannot be read or its header is unexpected
@@ -35,7 +37,7 @@ public class CourseCatalog {
                 headerLine = headerLine.substring(1);
             }
             ArrayList<String> header = parseCsvLine(headerLine);
-            if (header.size() < 4
+            if (header.size() < 12
                     || !header.get(0).equals("course_number")
                     || !header.get(1).equals("course_title")
                     || !header.get(2).equals("department")
@@ -55,14 +57,30 @@ public class CourseCatalog {
                     String title = fields.get(1).trim();
                     String department = fields.get(2).trim();
                     String college = fields.get(3).trim();
+                    String sectionNumber = fields.get(4).trim();
+                    String instructor = fields.get(5).trim();
+                    String days = fields.get(7).trim();
+                    String beginTime = fields.get(8).trim();
+                    String endTime = fields.get(9).trim();
+                    String building = fields.get(10).trim();
+                    String room = fields.get(11).trim();
+                    String comments = fields.size() > 12 ? fields.get(12).trim() : "";
 
-                    if (department.equals("CSCI") && findCourse(code) == null) {
-                        // The CSV has neither descriptions nor prerequisite lists.
-                        // Empty values mean unknown here, not 'no prerequisites'.
-                        Course course = new Course(code, title, department, college,
-                                                   "", new ArrayList<String>());
+                    Course course = findCourse(code);
+                    if (course == null) {
+                        // Descriptions/prerequisites are unknown in this CSV.
+                        course = new Course(code, title, department, college,
+                                            comments, new ArrayList<String>());
                         courses.add(course);
                     }
+
+                    ArrayList<String> professors = new ArrayList<>();
+                    if (!instructor.isEmpty()) {
+                        professors.add(instructor);
+                    }
+                    String location = (building + " " + room).trim();
+                    course.addSection(new CourseSection(sectionNumber, professors,
+                            days, beginTime, endTime, location));
                 }
             }
 
@@ -104,7 +122,17 @@ public class CourseCatalog {
     }
 
     /**
-     * Returns the number of distinct CS course codes read from the schedule.
+     * Returns a copy of all loaded courses for Search and other callers.
+     * Mutating the returned list does not change the catalog.
+     *
+     * @return a shallow copy of the course list
+     */
+    public ArrayList<Course> getCourses() {
+        return new ArrayList<>(courses);
+    }
+
+    /**
+     * Returns the number of distinct course codes read from the schedule.
      *
      * @return the catalog size, including lab and research course codes
      */
