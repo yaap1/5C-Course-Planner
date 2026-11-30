@@ -6,7 +6,7 @@ import java.util.ArrayList;
  * The catalog list is supplied by the caller (typically CourseCatalog.getCourses()).
  *
  * @author Franklyn Forson
- * @author Ohemaa Yaa Premuh (Section-level instructor matching)
+ * @author Ohemaa Yaa Premuh (Instructor search)
  */
 public class Search {
     private ArrayList<Course> courses;
@@ -99,6 +99,10 @@ public class Search {
 
     /**
      * Returns true if any section of the course has a professor matching the query.
+     * 
+     * @param course the course to check
+     * @param query the instructor name (or fragment) to search for
+     * @return true if at least one section has a matching professor, false otherwise
      */
     private boolean hasMatchingInstructor(Course course, String query){
         for (CourseSection section : course.getSections()) {
