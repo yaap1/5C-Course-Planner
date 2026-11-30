@@ -111,6 +111,26 @@ public class Search {
     }
 
     /**
+     * Returns true if the section has a professor matching the query.
+     *
+     * @param section the course section to check
+     * @param query the instructor name to search for
+     * @return true if a professor matches the query
+     */
+    public boolean matchesInstructor(CourseSection section, String query) {
+        if (isBlank(query)) {
+            return false;
+        }
+
+        for (String professor : section.getProfessors()) {
+            if (containsIgnoreCase(professor, query)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Returns true if text contains query, ignoring case.
      * Null text does not match.
      */
