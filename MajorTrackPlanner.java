@@ -10,7 +10,7 @@ import java.util.Scanner;
  *
  * @author Andrey Motchenko
  * @author Franklyn Forson (Search menu)
- * @author Ohemaa Yaa Premuh ()
+ * @author Ohemaa Yaa Premuh (Instructor search filtering)
  */
 public class MajorTrackPlanner {
 
