@@ -1,4 +1,6 @@
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Collections;
 
 /**
  * Searches a catalog of courses by course code, title, department, or instructor.
@@ -94,6 +96,37 @@ public class Search {
                 results.add(course);
             }
         }
+        return results;
+    }
+
+    /**
+     * Finds instructors whose names contain the query.
+     * @param query the instructor name to search for
+     * @return a sorted ArrayList of matching instructor names without duplicates
+     */
+    public ArrayList<String> searchInstructorNames(String query) {
+        HashSet<String> instructors = new HashSet<>(); // using a HashSet to avoid duplicate instructor names
+
+        if (isBlank(query)) { //if the query is blank
+            return new ArrayList<>(); //return an empty list
+        }
+
+        // Search through the professors in every section of each course.
+        for (Course course : courses) {
+            for (CourseSection section : course.getSections()) {
+                for (String professor : section.getProfessors()) {
+
+                    // Add the professor if their name matches the query
+                    if (containsIgnoreCase(professor, query)) {
+                        instructors.add(professor);
+                    }
+                }
+            }
+        }
+        
+        ArrayList<String> results = new ArrayList<>(instructors); // Convert the HashSet to an ArrayList
+        Collections.sort(results); //sort alphabetically
+
         return results;
     }
 
