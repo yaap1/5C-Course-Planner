@@ -99,12 +99,10 @@ public class Search {
     /**
      * Returns true if any section of the course has a professor matching the query.
      */
-    private boolean hasMatchingInstructor(Course course, String query) {
+    private boolean hasMatchingInstructor(Course course, String query){
         for (CourseSection section : course.getSections()) {
-            for (String professor : section.getProfessors()) {
-                if (containsIgnoreCase(professor, query)) {
-                    return true;
-                }
+            if (matchesInstructor(section, query)) {
+                return true;
             }
         }
         return false;
