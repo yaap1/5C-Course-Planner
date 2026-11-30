@@ -10,6 +10,7 @@ import java.util.Scanner;
  *
  * @author Andrey Motchenko
  * @author Franklyn Forson (Search menu)
+ * @author Ohemaa Yaa Premuh (Instructor search filtering)
  */
 public class MajorTrackPlanner {
 
@@ -163,25 +164,56 @@ public class MajorTrackPlanner {
                 } else {
                     results = search.searchByInstructor(query);
                 }
-                printSearchResults(results);
+                printSearchResults(results, choice, query); //new method to print more accurate results
             }
         }
     }
 
     /**
-     * Prints search hits with optional section and professor lines.
+     * Checks whether a section has an instructor matching the query.
+     *
+     * @param section the course section to check
+     * @param query the instructor name to search for
+     * @return true if at least one instructor matches
+     */
+    private static boolean matchesInstructor(CourseSection section, String query) {
+        for (String professor : section.getProfessors()) {
+            if (professor != null &&
+                    professor.toLowerCase().contains(query.toLowerCase())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Prints matching courses and their sections.
+     * For instructor searches, only matching sections are displayed instead of
+     * the whole course with all professors.
      *
      * @param results the matching courses
+     * @param choice the type of search performed
+     * @param query the search text
      */
-    private static void printSearchResults(ArrayList<Course> results) {
-        if (results.isEmpty()) {
-            System.out.println("No matching courses found.");
-            return;
+    private static void printSearchResults(ArrayList<Course> results, int choice, String query) {
+        if (results.isEmpty()) { //if the prof teaches to courses
+            System.out.println("No matching courses found."); 
+            return; //exit the method
         }
-        System.out.println("Found " + results.size() + " course(s):");
+
+        System.out.println("Found " + results.size() + " course(s):"); //print the number of courses the prof teachers
+
         for (Course course : results) {
-            System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName());
+            System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName()); //print each matching course name and code
+
             for (CourseSection section : course.getSections()) {
+
+                // If searching by instructor, skip sections that don't match the query.
+                if (choice == 4 && !matchesInstructor(section, query)) {
+                    continue; 
+                }
+
+                // Print the section if it was not skipped (matches the query)
                 System.out.println("    Section " + section.getSectionNumber()
                         + " | " + section.getMeetingDays()
                         + " " + section.getStartTime() + "-" + section.getEndTime()
