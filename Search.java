@@ -224,5 +224,33 @@ public class Search {
                 + " (expect 0)");
         System.out.println("instructor on course with no sections -> "
                 + search.searchByInstructor("Ghost").size() + " (expect 0)");
+
+        // testing instructor name matching
+        System.out.println("Instructor names david -> " + search.searchInstructorNames("david")
+                + " (expect [Kauchak, David])");
+
+        // testing case-insensitive matching.
+        System.out.println("Instructor names DAVID -> " + search.searchInstructorNames("DAVID")
+                + " (expect [Kauchak, David])");
+
+        // testing a nonexistent instructor.
+        System.out.println("Instructor names xyz -> " + search.searchInstructorNames("xyz")
+                + " (expect [])");
+
+        // testing a blank query.
+        System.out.println("Instructor names blank -> " + search.searchInstructorNames("")
+                + " (expect [])");
+
+        // testing a null query.
+        System.out.println("Instructor names null -> " + search.searchInstructorNames(null)
+                + " (expect [])");
+
+        //adding duplicate instructor
+        cs62.addSection(new CourseSection("01", kauchak, "MW", "11:00", "12:15", "Edmunds 101"));
+        cs62.addSection(new CourseSection("02", kauchak, "TR", "13:15", "14:30", "Edmunds 101"));
+
+        // testing that duplicate instructor names are only returned once
+        System.out.println("Duplicate instructor test -> " + search.searchInstructorNames("kauchak").size()
+                + " (expect 1)");
     }
 }
