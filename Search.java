@@ -82,7 +82,7 @@ public class Search {
 
     /**
      * Finds courses that have at least one section taught by an instructor
-     * whose name contains the query.
+     * whose name exactly matches the query.
      *
      * @param query the instructor name (or fragment) to search for
      * @return matching courses, or an empty list if the query is null/empty
@@ -132,7 +132,7 @@ public class Search {
     }
 
     /**
-     * Returns true if any section of the course has a professor matching the query.
+     * Returns true if any section of the course has an exact instructor match.
      * 
      * @param course the course to check
      * @param query the instructor name (or fragment) to search for
@@ -148,7 +148,7 @@ public class Search {
     }
 
     /**
-     * Returns true if the section has a professor matching the query.
+     * Returns true if the section has a professor whose name exactly matches the query, ignoring case.
      *
      * @param section the course section to check
      * @param query the instructor name to search for
@@ -217,7 +217,7 @@ public class Search {
                 + " (expect 1)");
         System.out.println("dept CSCI -> " + search.searchByDepartment("CSCI").size()
                 + " (expect 2)");
-        System.out.println("instructor kauch -> " + search.searchByInstructor("kauch").size()
+        System.out.println("instructor kauch -> " + search.searchByInstructor("Kauchak, David").size()
                 + " (expect 1)");
         System.out.println("blank query -> " + search.searchByCourseCode("").size()
                 + " (expect 0)");
@@ -225,6 +225,14 @@ public class Search {
                 + " (expect 0)");
         System.out.println("instructor on course with no sections -> "
                 + search.searchByInstructor("Ghost").size() + " (expect 0)");
+
+        // testing case-insensitive exact instructor matching
+        System.out.println("Exact instructor uppercase -> " + search.searchByInstructor("KAUCHAK, DAVID").size()
+                + " (expect 1)");
+
+        // testing that partial names do not match when searching for courses
+        System.out.println("Partial instructor match -> " + search.searchByInstructor("David").size()
+                + " (expect 0)");
 
         // testing instructor name matching
         System.out.println("Instructor names david -> " + search.searchInstructorNames("david")
@@ -247,7 +255,6 @@ public class Search {
                 + " (expect [])");
 
         //adding duplicate instructor
-        cs62.addSection(new CourseSection("01", kauchak, "MW", "11:00", "12:15", "Edmunds 101"));
         cs62.addSection(new CourseSection("02", kauchak, "TR", "13:15", "14:30", "Edmunds 101"));
 
         // testing that duplicate instructor names are only returned once
