@@ -10,7 +10,7 @@ import java.util.Scanner;
  *
  * @author Andrey Motchenko
  * @author Franklyn Forson (Search menu)
- * @author Ohemaa Yaa Premuh (Instructor search filtering)
+ * @author Ohemaa Yaa Premuh (Instructor search filtering & instructor selection menu)
  */
 public class MajorTrackPlanner {
 
@@ -162,12 +162,64 @@ public class MajorTrackPlanner {
                 } else if (choice == 3) {
                     results = search.searchByDepartment(query);
                 } else {
+                    // allow the user to select from the matching instructors.
+                    String selectedInstructor = selectInstructor(keyboard, search, query);
+
+                    // return to the search menu if no instructor was selected.
+                    if (selectedInstructor == null) {
+                        continue;
+                    }
+
+                    // Update the query to the selected instructor's full name.
+                    query = selectedInstructor;
+
+                    // find courses taught by the selected instructor.
                     results = search.searchByInstructor(query);
                 }
                 printSearchResults(results, choice, query, search); //new method to print more accurate results
             }
         }
     }
+
+    /**
+     * Displays matching instructors and allows the user to select one.
+     *
+     * @param keyboard the input Scanner
+     * @param search the Search object
+     * @param query the instructor name (or fragment) to search for
+     * @return the selected instructor's name, or null if no instructor is selected
+     */
+    private static String selectInstructor(Scanner keyboard, Search search, String query) {
+
+        // find all instructor names matching the query
+        ArrayList<String> instructors = search.searchInstructorNames(query);
+
+        // return null if no matching instructors are found
+        if (instructors.isEmpty()) {
+            System.out.println("No matching instructors found.");
+            return null;
+        }
+
+        // display a numbered list of matching instructors (same format as showSearchMenu)
+        System.out.println("\nMatching instructors:");
+        for (int i = 0; i < instructors.size(); i++) {
+            System.out.println((i + 1) + ". " + instructors.get(i));
+        }
+
+        System.out.println("0. Cancel");
+
+        // allow the user to select an instructor
+        int choice = readChoice(keyboard, instructors.size());
+
+        // return null if the user decides to cancel the search
+        if (choice == 0) {
+            return null;
+        }
+
+        // return the full name of the selected instructor
+        return instructors.get(choice - 1);
+    }
+
 
     /**
      * Prints matching courses and their sections.

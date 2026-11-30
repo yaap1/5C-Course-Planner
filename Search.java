@@ -1,8 +1,11 @@
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Collections;
 
 /**
  * Searches a catalog of courses by course code, title, department, or instructor.
- * All searches are partial and case-insensitive.
+ * All searches are case-insensitive. Searches by course code, title, department, and instructor name use partial matching.
+ * Searching for courses taught by a selected instructor uses exact matching.
  * The catalog list is supplied by the caller (typically CourseCatalog.getCourses()).
  *
  * @author Franklyn Forson
@@ -79,7 +82,7 @@ public class Search {
 
     /**
      * Finds courses that have at least one section taught by an instructor
-     * whose name contains the query.
+     * whose name exactly matches the query.
      *
      * @param query the instructor name (or fragment) to search for
      * @return matching courses, or an empty list if the query is null/empty
@@ -98,7 +101,38 @@ public class Search {
     }
 
     /**
-     * Returns true if any section of the course has a professor matching the query.
+     * Finds instructors whose names contain the query.
+     * @param query the instructor name to search for
+     * @return a sorted ArrayList of matching instructor names without duplicates
+     */
+    public ArrayList<String> searchInstructorNames(String query) {
+        HashSet<String> instructors = new HashSet<>(); // using a HashSet to avoid duplicate instructor names
+
+        if (isBlank(query)) { //if the query is blank
+            return new ArrayList<>(); //return an empty list
+        }
+
+        // Search through the professors in every section of each course.
+        for (Course course : courses) {
+            for (CourseSection section : course.getSections()) {
+                for (String professor : section.getProfessors()) {
+
+                    // Add the professor if their name matches the query
+                    if (containsIgnoreCase(professor, query)) {
+                        instructors.add(professor);
+                    }
+                }
+            }
+        }
+        
+        ArrayList<String> results = new ArrayList<>(instructors); // Convert the HashSet to an ArrayList
+        Collections.sort(results); //sort alphabetically
+
+        return results;
+    }
+
+    /**
+     * Returns true if any section of the course has an exact instructor match.
      * 
      * @param course the course to check
      * @param query the instructor name (or fragment) to search for
@@ -114,7 +148,7 @@ public class Search {
     }
 
     /**
-     * Returns true if the section has a professor matching the query.
+     * Returns true if the section has a professor whose name exactly matches the query, ignoring case.
      *
      * @param section the course section to check
      * @param query the instructor name to search for
@@ -126,7 +160,7 @@ public class Search {
         }
 
         for (String professor : section.getProfessors()) {
-            if (containsIgnoreCase(professor, query)) {
+            if (professor != null && professor.equalsIgnoreCase(query)) { //if professor's name is not null and exactly matches the query (ignoring case)
                 return true;
             }
         }
@@ -183,7 +217,7 @@ public class Search {
                 + " (expect 1)");
         System.out.println("dept CSCI -> " + search.searchByDepartment("CSCI").size()
                 + " (expect 2)");
-        System.out.println("instructor kauch -> " + search.searchByInstructor("kauch").size()
+        System.out.println("instructor kauch -> " + search.searchByInstructor("Kauchak, David").size()
                 + " (expect 1)");
         System.out.println("blank query -> " + search.searchByCourseCode("").size()
                 + " (expect 0)");
@@ -191,5 +225,40 @@ public class Search {
                 + " (expect 0)");
         System.out.println("instructor on course with no sections -> "
                 + search.searchByInstructor("Ghost").size() + " (expect 0)");
+
+        // testing case-insensitive exact instructor matching
+        System.out.println("Exact instructor uppercase -> " + search.searchByInstructor("KAUCHAK, DAVID").size()
+                + " (expect 1)");
+
+        // testing that partial names do not match when searching for courses
+        System.out.println("Partial instructor match -> " + search.searchByInstructor("David").size()
+                + " (expect 0)");
+
+        // testing instructor name matching
+        System.out.println("Instructor names david -> " + search.searchInstructorNames("david")
+                + " (expect [Kauchak, David])");
+
+        // testing case-insensitive matching.
+        System.out.println("Instructor names DAVID -> " + search.searchInstructorNames("DAVID")
+                + " (expect [Kauchak, David])");
+
+        // testing a nonexistent instructor.
+        System.out.println("Instructor names xyz -> " + search.searchInstructorNames("xyz")
+                + " (expect [])");
+
+        // testing a blank query.
+        System.out.println("Instructor names blank -> " + search.searchInstructorNames("")
+                + " (expect [])");
+
+        // testing a null query.
+        System.out.println("Instructor names null -> " + search.searchInstructorNames(null)
+                + " (expect [])");
+
+        //adding duplicate instructor
+        cs62.addSection(new CourseSection("02", kauchak, "TR", "13:15", "14:30", "Edmunds 101"));
+
+        // testing that duplicate instructor names are only returned once
+        System.out.println("Duplicate instructor test -> " + search.searchInstructorNames("kauchak").size()
+                + " (expect 1)");
     }
 }
