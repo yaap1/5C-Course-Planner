@@ -164,26 +164,9 @@ public class MajorTrackPlanner {
                 } else {
                     results = search.searchByInstructor(query);
                 }
-                printSearchResults(results, choice, query); //new method to print more accurate results
+                printSearchResults(results, choice, query, search); //new method to print more accurate results
             }
         }
-    }
-
-    /**
-     * Checks whether a section has an instructor matching the query.
-     *
-     * @param section the course section to check
-     * @param query the instructor name to search for
-     * @return true if at least one instructor matches
-     */
-    private static boolean matchesInstructor(CourseSection section, String query) {
-        for (String professor : section.getProfessors()) {
-            if (professor != null &&
-                    professor.toLowerCase().contains(query.toLowerCase())) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
@@ -193,9 +176,10 @@ public class MajorTrackPlanner {
      *
      * @param results the matching courses
      * @param choice the type of search performed
+     * @param search the Search object
      * @param query the search text
      */
-    private static void printSearchResults(ArrayList<Course> results, int choice, String query) {
+    private static void printSearchResults(ArrayList<Course> results, int choice, String query, Search search) {
         if (results.isEmpty()) { //if the prof teaches to courses
             System.out.println("No matching courses found."); 
             return; //exit the method
@@ -209,7 +193,7 @@ public class MajorTrackPlanner {
             for (CourseSection section : course.getSections()) {
 
                 // If searching by instructor, skip sections that don't match the query.
-                if (choice == 4 && !matchesInstructor(section, query)) {
+                if (choice == 4 && !search.matchesInstructor(section, query)) {
                     continue; 
                 }
 
