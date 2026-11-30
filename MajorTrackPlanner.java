@@ -170,23 +170,6 @@ public class MajorTrackPlanner {
     }
 
     /**
-     * Checks whether a section has an instructor matching the query.
-     *
-     * @param section the course section to check
-     * @param query the instructor name to search for
-     * @return true if at least one instructor matches
-     */
-    private static boolean matchesInstructor(CourseSection section, String query) {
-        for (String professor : section.getProfessors()) {
-            if (professor != null &&
-                    professor.toLowerCase().contains(query.toLowerCase())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
      * Prints matching courses and their sections.
      * For instructor searches, only matching sections are displayed instead of
      * the whole course with all professors.

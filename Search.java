@@ -6,6 +6,7 @@ import java.util.ArrayList;
  * The catalog list is supplied by the caller (typically CourseCatalog.getCourses()).
  *
  * @author Franklyn Forson
+ * @author Ohemaa Yaa Premuh (Section-level instructor matching)
  */
 public class Search {
     private ArrayList<Course> courses;
