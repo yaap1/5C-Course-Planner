@@ -3,16 +3,18 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Runs the Status Report 1 prototype: choose a major, view tracks, select a track.
- * Only Computer Science is implemented. Courses come from the uploaded CSV.
+ * Runs the Status Report 1 prototype: choose a major, view tracks, select a track,
+ * or search courses by code, title, department, or instructor.
+ * Only Computer Science tracks are implemented. Courses come from the uploaded CSV.
  * The five themes are suggested study areas, not official major tracks.
  *
  * @author Andrey Motchenko
+ * @author Franklyn Forson (Search menu)
  */
 public class MajorTrackPlanner {
 
     /**
-     * Loads the CSV and runs the major and track menus until the user exits.
+     * Loads the CSV and runs the major, search, and track menus until the user exits.
      *
      * @param args optional CSV filename; otherwise uses fall_2026_course_schedule.csv
      */
@@ -26,9 +28,11 @@ public class MajorTrackPlanner {
             CourseCatalog catalog = new CourseCatalog(filename);
             ArrayList<Major> majors = new ArrayList<>();
             majors.add(createComputerScienceMajor(catalog));
+            Search search = new Search(catalog.getCourses());
+            int searchMenuNumber = majors.size() + 1;
 
             System.out.println("5C Course Planner - Status Report 1 Prototype");
-            System.out.println("Loaded " + catalog.size() + " distinct CS course codes.");
+            System.out.println("Loaded " + catalog.size() + " distinct course codes.");
             System.out.println("Source: Fall 2026 schedule, not a future course catalog.");
             System.out.println("Tracks are suggestions, not official degree requirements.");
             System.out.println("Prerequisites, progress, and time conflicts are not checked yet.");
@@ -36,15 +40,18 @@ public class MajorTrackPlanner {
             Scanner keyboard = new Scanner(System.in);
             boolean running = true;
             while (running) {
-                System.out.println("\nChoose a major (CS only in this prototype):");
+                System.out.println("\nMain menu:");
                 for (int i = 0; i < majors.size(); i++) {
                     System.out.println((i + 1) + ". " + majors.get(i).getName());
                 }
+                System.out.println(searchMenuNumber + ". Search courses");
                 System.out.println("0. Exit");
 
-                int choice = readChoice(keyboard, majors.size());
+                int choice = readChoice(keyboard, searchMenuNumber);
                 if (choice == 0) {
                     running = false;
+                } else if (choice == searchMenuNumber) {
+                    showSearchMenu(keyboard, search);
                 } else {
                     // Menu numbers start at 1, but ArrayList indexes start at 0.
                     showTrackMenu(keyboard, majors.get(choice - 1));
@@ -117,6 +124,70 @@ public class MajorTrackPlanner {
                 humanCentered);
 
         return major;
+    }
+
+    /**
+     * Lets the user search by code, title, department, or instructor.
+     * Entering zero returns to the main menu.
+     *
+     * @param keyboard the existing console-input Scanner
+     * @param search the Search object built from the shared catalog
+     */
+    private static void showSearchMenu(Scanner keyboard, Search search) {
+        boolean searching = true;
+        while (searching) {
+            System.out.println("\nSearch courses by:");
+            System.out.println("1. Course code");
+            System.out.println("2. Title");
+            System.out.println("3. Department");
+            System.out.println("4. Instructor");
+            System.out.println("0. Back to main menu");
+
+            int choice = readChoice(keyboard, 4);
+            if (choice == 0) {
+                searching = false;
+            } else {
+                System.out.print("Enter search text: ");
+                if (!keyboard.hasNextLine()) {
+                    searching = false;
+                    continue;
+                }
+                String query = keyboard.nextLine();
+                ArrayList<Course> results;
+                if (choice == 1) {
+                    results = search.searchByCourseCode(query);
+                } else if (choice == 2) {
+                    results = search.searchByTitle(query);
+                } else if (choice == 3) {
+                    results = search.searchByDepartment(query);
+                } else {
+                    results = search.searchByInstructor(query);
+                }
+                printSearchResults(results);
+            }
+        }
+    }
+
+    /**
+     * Prints search hits with optional section and professor lines.
+     *
+     * @param results the matching courses
+     */
+    private static void printSearchResults(ArrayList<Course> results) {
+        if (results.isEmpty()) {
+            System.out.println("No matching courses found.");
+            return;
+        }
+        System.out.println("Found " + results.size() + " course(s):");
+        for (Course course : results) {
+            System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName());
+            for (CourseSection section : course.getSections()) {
+                System.out.println("    Section " + section.getSectionNumber()
+                        + " | " + section.getMeetingDays()
+                        + " " + section.getStartTime() + "-" + section.getEndTime()
+                        + " | " + section.getProfessors());
+            }
+        }
     }
 
     /**

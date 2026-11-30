@@ -1,0 +1,172 @@
+import java.util.ArrayList;
+
+/**
+ * Searches a catalog of courses by course code, title, department, or instructor.
+ * All searches are partial and case-insensitive.
+ * The catalog list is supplied by the caller (typically CourseCatalog.getCourses()).
+ *
+ * @author Franklyn Forson
+ */
+public class Search {
+    private ArrayList<Course> courses;
+
+    /**
+     * Constructs a Search object over the given list of courses.
+     *
+     * @param courses the catalog of courses to search
+     */
+    public Search(ArrayList<Course> courses) {
+        this.courses = courses;
+    }
+
+    /**
+     * Finds courses whose course code contains the query.
+     *
+     * @param query the course code (or fragment) to search for
+     * @return matching courses, or an empty list if the query is null/empty
+     */
+    public ArrayList<Course> searchByCourseCode(String query) {
+        ArrayList<Course> results = new ArrayList<>();
+        if (isBlank(query)) {
+            return results;
+        }
+        for (Course course : courses) {
+            if (containsIgnoreCase(course.getCourseCode(), query)) {
+                results.add(course);
+            }
+        }
+        return results;
+    }
+
+    /**
+     * Finds courses whose title (course name) contains the query.
+     *
+     * @param query the title (or fragment) to search for
+     * @return matching courses, or an empty list if the query is null/empty
+     */
+    public ArrayList<Course> searchByTitle(String query) {
+        ArrayList<Course> results = new ArrayList<>();
+        if (isBlank(query)) {
+            return results;
+        }
+        for (Course course : courses) {
+            if (containsIgnoreCase(course.getCourseName(), query)) {
+                results.add(course);
+            }
+        }
+        return results;
+    }
+
+    /**
+     * Finds courses whose department contains the query.
+     *
+     * @param query the department (or fragment) to search for
+     * @return matching courses, or an empty list if the query is null/empty
+     */
+    public ArrayList<Course> searchByDepartment(String query) {
+        ArrayList<Course> results = new ArrayList<>();
+        if (isBlank(query)) {
+            return results;
+        }
+        for (Course course : courses) {
+            if (containsIgnoreCase(course.getDepartment(), query)) {
+                results.add(course);
+            }
+        }
+        return results;
+    }
+
+    /**
+     * Finds courses that have at least one section taught by an instructor
+     * whose name contains the query.
+     *
+     * @param query the instructor name (or fragment) to search for
+     * @return matching courses, or an empty list if the query is null/empty
+     */
+    public ArrayList<Course> searchByInstructor(String query) {
+        ArrayList<Course> results = new ArrayList<>();
+        if (isBlank(query)) {
+            return results;
+        }
+        for (Course course : courses) {
+            if (hasMatchingInstructor(course, query)) {
+                results.add(course);
+            }
+        }
+        return results;
+    }
+
+    /**
+     * Returns true if any section of the course has a professor matching the query.
+     */
+    private boolean hasMatchingInstructor(Course course, String query) {
+        for (CourseSection section : course.getSections()) {
+            for (String professor : section.getProfessors()) {
+                if (containsIgnoreCase(professor, query)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Returns true if text contains query, ignoring case.
+     * Null text does not match.
+     */
+    private boolean containsIgnoreCase(String text, String query) {
+        if (text == null) {
+            return false;
+        }
+        return text.toLowerCase().contains(query.toLowerCase());
+    }
+
+    /**
+     * Returns true if the query is null or only whitespace.
+     */
+    private boolean isBlank(String query) {
+        return query == null || query.trim().isEmpty();
+    }
+
+    /**
+     * Smoke tests over a tiny in-memory catalog.
+     */
+    public static void main(String[] args) {
+        ArrayList<Course> catalog = new ArrayList<>();
+
+        Course cs62 = new Course("CSCI062 PO", "Data Structures Adv Programming",
+                "CSCI", "PO", "", new ArrayList<String>());
+        ArrayList<String> kauchak = new ArrayList<>();
+        kauchak.add("Kauchak, David");
+        cs62.addSection(new CourseSection("01", kauchak, "MW", "11:00", "12:15", "Edmunds 101"));
+        catalog.add(cs62);
+
+        Course afri = new Course("AFRI010A PO", "Intro to Africana Studies",
+                "AFRI", "PO", "", new ArrayList<String>());
+        ArrayList<String> staff = new ArrayList<>();
+        staff.add("Staff");
+        afri.addSection(new CourseSection("01", staff, "TR", "09:35", "10:50", "Carnegie 01"));
+        catalog.add(afri);
+
+        Course noSections = new Course("CSCI999 XX", "Ghost Course",
+                "CSCI", "PO", "", new ArrayList<String>());
+        catalog.add(noSections);
+
+        Search search = new Search(catalog);
+
+        System.out.println("code 062 -> " + search.searchByCourseCode("062").size()
+                + " (expect 1)");
+        System.out.println("title Data Structures -> " + search.searchByTitle("Data Structures").size()
+                + " (expect 1)");
+        System.out.println("dept CSCI -> " + search.searchByDepartment("CSCI").size()
+                + " (expect 2)");
+        System.out.println("instructor kauch -> " + search.searchByInstructor("kauch").size()
+                + " (expect 1)");
+        System.out.println("blank query -> " + search.searchByCourseCode("").size()
+                + " (expect 0)");
+        System.out.println("null query -> " + search.searchByInstructor(null).size()
+                + " (expect 0)");
+        System.out.println("instructor on course with no sections -> "
+                + search.searchByInstructor("Ghost").size() + " (expect 0)");
+    }
+}
