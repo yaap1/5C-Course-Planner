@@ -4,7 +4,8 @@ import java.util.Collections;
 
 /**
  * Searches a catalog of courses by course code, title, department, or instructor.
- * All searches are partial and case-insensitive.
+ * All searches are case-insensitive. Searches by course code, title, department, and instructor name use partial matching.
+ * Searching for courses taught by a selected instructor uses exact matching.
  * The catalog list is supplied by the caller (typically CourseCatalog.getCourses()).
  *
  * @author Franklyn Forson
@@ -159,7 +160,7 @@ public class Search {
         }
 
         for (String professor : section.getProfessors()) {
-            if (containsIgnoreCase(professor, query)) {
+            if (professor != null && professor.equalsIgnoreCase(query)) { //if professor's name is not null and exactly matches the query (ignoring case)
                 return true;
             }
         }
