@@ -1,0 +1,56 @@
+course,group,prerequisite,notes,source
+CSCI050 PO,,,"No prerequisites. Can be taken alongside CSCI051 PO, but not after any CSCI051 version.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI051 PO,,,"No prerequisites. Corequisite: CSCI050 PO (students with programming experience can skip it with the CS chair's permission). Lab: CSCI051 LPO.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI051A PO,,,"No prerequisites. Equivalent to CSCI051 PO; only one CSCI051 version can count for credit.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI051P PO,,,"No prerequisites. Equivalent to CSCI051 PO; only one CSCI051 version can count for credit.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI054 PO,1,CSCI051 PO,"Any CSCI051 version counts. Cannot also take CSCI060 HM for credit.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI054 PO,1,CSCI051A PO,,
+CSCI054 PO,1,CSCI051P PO,,
+CSCI062 PO,1,CSCI051 PO,"Any CSCI051 version counts. Lab: CSCI062 LPO. Cannot also take CSCI070 HM for credit.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI062 PO,1,CSCI051A PO,,
+CSCI062 PO,1,CSCI051P PO,,
+CSCI101 PO,1,CSCI054 PO,"Cannot also take CSCI081 HM for credit.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI101 PO,2,CSCI062 PO,,
+CSCI105 PO,1,CSCI054 PO,"Other-college route: CSCI060 HM and CSCI070 HM. Lab: CSCI105 LPO.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI105 PO,2,CSCI062 PO,,
+CSCI122 PO,,,"No prerequisites listed.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI124 PO,1,CSCI051 PO,"Any CSCI051 version counts. Other-college route: CSCI005 HM.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI124 PO,1,CSCI051A PO,,
+CSCI124 PO,1,CSCI051P PO,,
+CSCI126 PO,1,CSCI105 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI131 PO,1,CSCI062 PO,"Other-college route (catalog wording): ""or CSCI 070 HM, and CSCI 081 HM"".",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI133 PO,1,CSCI062 PO,"Other-college route: CSCI070 HM.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI134 PO,1,CSCI105 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI138 PO,1,CSCI105 PO,"Other-college route: CSCI105 HM.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI140 PO,1,CSCI054 PO,"Other-college route: CSCI070 HM and MATH055 HM.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI140 PO,2,CSCI062 PO,,
+CSCI143 PO,1,CSCI062 PO,"Other-college route: CSCI070 HM and MATH055 HM.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI151 PO,1,CSCI062 PO,"Other-college route: CSCI070 HM.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI152 PO,1,CSCI054 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI152 PO,2,CSCI062 PO,,
+CSCI152 PO,3,MATH060 PO,,
+CSCI158 PO,1,CSCI062 PO,"Other-college route: CSCI070 HM and MATH055 HM.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI159 PO,1,CSCI062 PO,"Other-college route: CSCI070 HM and MATH055 HM.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181A PO,1,CSCI105 PO,"Catalog says ""55 and 105""; CSCI055 is an old course number, so check with the department.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181AAPO,1,CSCI140 PO,"Or instructor permission.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181AGPO,1,CSCI140 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181CAPO,1,CSCI105 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181DTPO,,,"No prerequisites listed.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181DVPO,1,CSCI062 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181E PO,1,CSCI054 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181E PO,2,CSCI062 PO,,
+CSCI181G PO,1,CSCI062 PO,"Other-college route: CSCI070 HM. CSCI105 PO or CSCI155 HM suggested, not required.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181NWPO,1,CSCI062 PO,"CSCI105 and CSCI140 recommended.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181ORPO,1,CSCI062 PO,"Other-college route: CSCI070 HM. CSCI105 recommended, not required.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181R PO,1,CSCI054 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181R PO,2,CSCI062 PO,,
+CSCI181R PO,3,CSCI105 PO,,
+CSCI181RTPO,1,CSCI105 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181S PO,1,CSCI105 PO,"Other-college route: CSCI105 HM.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181SYPO,1,CSCI062 PO,"Other-college route: CSCI070 HM.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI181W PO,,,"No prerequisites listed.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI188 PO,1,CSCI054 PO,"Junior Computer Science majors only.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI188 PO,2,CSCI062 PO,,
+CSCI190 PO,1,CSCI188 PO,"Also requires: senior standing, at least two of CSCI101 PO / CSCI105 PO / CSCI140 PO, and one more upper-division CS course.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI191 PO,,,"No course prerequisites listed. Taken both semesters of senior year.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI192 PO,1,CSCI190 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
