@@ -147,17 +147,20 @@ public class MajorTrackPlanner {
         System.out.println("- Prerequisite coverage is incomplete outside the loaded graph.");
         System.out.println("- Track lists are suggestions/summaries, not an official degree checklist.");
         System.out.println("- Time conflicts are not checked; courses are spread across 8 semesters (max 4 major/minor courses each).");
-        System.out.println("- Empty terms are intentional room for GEs and other courses.");
+        System.out.println("- Empty semesters/years mean no major/minor classes that term (room for GEs / electives).");
 
-        for (int sem = 0; sem < plan.size(); sem++) {
-            ArrayList<Course> courses = plan.get(sem);
-            System.out.println("\n" + ScheduleGenerator.semesterLabel(sem) + ":");
-            if (courses.isEmpty()) {
-                System.out.println("  (no major/minor courses — leave room for GEs / electives)");
+        // Print year by year so a quiet year (common for minors) is obvious.
+        for (int year = 0; year < 4; year++) {
+            int fallIndex = year * 2;
+            int springIndex = fallIndex + 1;
+            ArrayList<Course> fall = plan.get(fallIndex);
+            ArrayList<Course> spring = plan.get(springIndex);
+
+            if (fall.isEmpty() && spring.isEmpty()) {
+                System.out.println("\nYear " + (year + 1) + ": no major/minor classes this year");
             } else {
-                for (Course course : courses) {
-                    System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName());
-                }
+                printSemesterCourses(ScheduleGenerator.semesterLabel(fallIndex), fall);
+                printSemesterCourses(ScheduleGenerator.semesterLabel(springIndex), spring);
             }
         }
 
@@ -165,6 +168,20 @@ public class MajorTrackPlanner {
         if (!unplaced.isEmpty()) {
             System.out.println("\nCould not place:");
             for (Course course : unplaced) {
+                System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName());
+            }
+        }
+    }
+
+    /**
+     * Prints one semester label and its courses, or a no-classes note if empty.
+     */
+    private static void printSemesterCourses(String label, ArrayList<Course> courses) {
+        System.out.println("\n" + label + ":");
+        if (courses.isEmpty()) {
+            System.out.println("  No major/minor classes this semester");
+        } else {
+            for (Course course : courses) {
                 System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName());
             }
         }
