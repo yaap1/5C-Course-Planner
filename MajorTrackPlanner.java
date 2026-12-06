@@ -3,8 +3,11 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Runs the major, minor, track, course-search, and prerequisite menus.
+ * Runs the major, minor, track, course-search, prerequisite, and schedule menus.
  * Math major tracks follow the supplied catalog; other themes are suggestions.
+ *
+ * @author Andrey Motchenko
+ * @author Franklyn Forson (Search menu and 4-year schedule generator)
  */
 public class MajorTrackPlanner {
 
@@ -54,6 +57,113 @@ public class MajorTrackPlanner {
                         System.out.println(prerequisites.describe(selected.getCourseCode()));
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Lets the user pick a program and track, then prints an 8-semester plan
+     * of foundation + track courses ordered by prerequisites.
+     *
+     * @param keyboard the existing console-input Scanner
+     * @param programs the loaded majors and minors
+     * @param prerequisites the prerequisite graph (may be empty)
+     */
+    private static void showScheduleMenu(Scanner keyboard, ProgramCatalog programs,
+                                         PrerequisiteGraph prerequisites) {
+        boolean generating = true;
+        while (generating) {
+            System.out.println("\nGenerate 4-year schedule:");
+            System.out.println("1. Majors");
+            System.out.println("2. Minors");
+            System.out.println("3. Both");
+            System.out.println("0. Back to main menu");
+
+            int choice = readChoice(keyboard, 3);
+            if (choice == 0) {
+                generating = false;
+            } else {
+                String type = "All";
+                if (choice == 1) {
+                    type = "Major";
+                } else if (choice == 2) {
+                    type = "Minor";
+                }
+
+                System.out.print("Enter subject name (CS, math, econ), or press Enter for all: ");
+                if (!keyboard.hasNextLine()) {
+                    return;
+                }
+                String query = keyboard.nextLine();
+                ArrayList<Major> matches = programs.searchPrograms(query, type);
+                if (matches.isEmpty()) {
+                    System.out.println("No matching majors or minors found.");
+                } else {
+                    showScheduleProgramPicker(keyboard, matches, prerequisites);
+                }
+            }
+        }
+    }
+
+    /**
+     * Lists matching programs, asks for a track, and prints the generated plan.
+     */
+    private static void showScheduleProgramPicker(Scanner keyboard, ArrayList<Major> matches,
+                                                  PrerequisiteGraph prerequisites) {
+        System.out.println("\nMatching programs:");
+        for (int i = 0; i < matches.size(); i++) {
+            System.out.println((i + 1) + ". " + matches.get(i).getDisplayName());
+        }
+        System.out.println("0. Back");
+
+        int choice = readChoice(keyboard, matches.size());
+        if (choice == 0) {
+            return;
+        }
+
+        Major program = matches.get(choice - 1);
+        System.out.println("\n" + program.getTrackHeading() + " for " + program.getDisplayName() + ":");
+        for (int i = 0; i < program.getTrackCount(); i++) {
+            System.out.println((i + 1) + ". " + program.getTrackName(i));
+        }
+        System.out.println("0. Cancel");
+
+        int trackChoice = readChoice(keyboard, program.getTrackCount());
+        if (trackChoice == 0) {
+            return;
+        }
+
+        program.selectTrack(trackChoice - 1);
+        int trackIndex = program.getSelectedTrackIndex();
+        ScheduleGenerator generator = new ScheduleGenerator(prerequisites);
+        ArrayList<ArrayList<Course>> plan = generator.generate(program, trackIndex, 4);
+
+        System.out.println("\n4-year schedule for " + program.getDisplayName()
+                + " / " + program.getTrackName(trackIndex));
+        System.out.println("Assumptions and limits:");
+        System.out.println("- Includes major/minor foundation + selected track courses only.");
+        System.out.println("- Does not include GE requirements or courses taken out of curiosity.");
+        System.out.println("- Assumes Fall 2026 catalog courses are offered every semester.");
+        System.out.println("- Prerequisite coverage is incomplete outside the loaded graph.");
+        System.out.println("- Track lists are suggestions/summaries, not an official degree checklist.");
+        System.out.println("- Time conflicts are not checked; max 4 major/minor courses per semester.");
+
+        for (int sem = 0; sem < plan.size(); sem++) {
+            ArrayList<Course> courses = plan.get(sem);
+            if (courses.isEmpty()) {
+                continue;
+            }
+            System.out.println("\n" + ScheduleGenerator.semesterLabel(sem) + ":");
+            for (Course course : courses) {
+                System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName());
+            }
+        }
+
+        ArrayList<Course> unplaced = generator.getLastUnplaced();
+        if (!unplaced.isEmpty()) {
+            System.out.println("\nCould not place:");
+            for (Course course : unplaced) {
+                System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName());
             }
         }
     }
@@ -377,6 +487,7 @@ public class MajorTrackPlanner {
             System.out.println("Source: Fall 2026 schedule, not a future course catalog.");
             System.out.println("Math major tracks follow the supplied Pomona catalog.");
             System.out.println("Other study themes are suggestions; requirements are display-only summaries.");
+            System.out.println("Generated schedules omit GE and curiosity courses and assume every-semester offerings.");
             System.out.println("Progress and time conflicts are not checked yet.");
 
             Scanner keyboard = new Scanner(System.in);
@@ -386,17 +497,20 @@ public class MajorTrackPlanner {
                 System.out.println("1. Browse/search majors and minors");
                 System.out.println("2. Search courses");
                 System.out.println("3. Look up course prerequisites");
+                System.out.println("4. Generate 4-year schedule");
                 System.out.println("0. Exit");
 
-                int choice = readChoice(keyboard, 3);
+                int choice = readChoice(keyboard, 4);
                 if (choice == 0) {
                     running = false;
                 } else if (choice == 1) {
                     showProgramMenu(keyboard, programs);
                 } else if (choice == 2) {
                     showSearchMenu(keyboard, search);
-                } else {
+                } else if (choice == 3) {
                     showPrerequisiteMenu(keyboard, search, prerequisites);
+                } else {
+                    showScheduleMenu(keyboard, programs, prerequisites);
                 }
             }
             System.out.println("Goodbye!");
