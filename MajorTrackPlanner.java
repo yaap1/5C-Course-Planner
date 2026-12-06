@@ -3,14 +3,60 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Runs the major, minor, track, and course-search menus.
+ * Runs the major, minor, track, course-search, and prerequisite menus.
  * Math major tracks follow the supplied catalog; other themes are suggestions.
- *
- * @author Andrey Motchenko
- * @author Franklyn Forson (Search menu)
- * @author Ohemaa Yaa Premuh (Instructor search filtering & instructor selection menu)
  */
 public class MajorTrackPlanner {
+
+    /**
+     * Lets the user find a course by code or title, pick one from a numbered list,
+     * and see its prerequisites. Entering zero returns to the main menu.
+     *
+     * @param keyboard the existing console-input Scanner
+     * @param search the Search object built from the shared catalog
+     * @param prerequisites the graph loaded from prerequisites.csv
+     */
+    private static void showPrerequisiteMenu(Scanner keyboard, Search search,
+                                             PrerequisiteGraph prerequisites) {
+        boolean looking = true;
+        while (looking) {
+            System.out.print("\nEnter a course code or title (e.g. 140 or algorithms), or press Enter to go back: ");
+            if (!keyboard.hasNextLine()) {
+                return;
+            }
+            String query = keyboard.nextLine().trim();
+            if (query.isEmpty()) {
+                looking = false;
+            } else {
+                // Code matches first, then title matches that were not already found.
+                ArrayList<Course> matches = search.searchByCourseCode(query);
+                for (Course course : search.searchByTitle(query)) {
+                    if (!matches.contains(course)) {
+                        matches.add(course);
+                    }
+                }
+
+                if (matches.isEmpty()) {
+                    System.out.println("No Fall 2026 courses match \"" + query + "\".");
+                } else {
+                    System.out.println("\nMatching courses:");
+                    for (int i = 0; i < matches.size(); i++) {
+                        System.out.println((i + 1) + ". " + matches.get(i).getCourseCode()
+                                + " - " + matches.get(i).getCourseName());
+                    }
+                    System.out.println("0. Search again");
+
+                    int choice = readChoice(keyboard, matches.size());
+                    if (choice != 0) {
+                        // Menu choices start at 1; ArrayList indexes start at 0.
+                        Course selected = matches.get(choice - 1);
+                        System.out.println("\n" + selected.getCourseCode() + " - " + selected.getCourseName());
+                        System.out.println(prerequisites.describe(selected.getCourseCode()));
+                    }
+                }
+            }
+        }
+    }
 
     /** Opens the major/minor filter and subject-name search. */
     private static void showProgramMenu(Scanner keyboard, ProgramCatalog programs) {
@@ -316,12 +362,22 @@ public class MajorTrackPlanner {
             ProgramCatalog programs = new ProgramCatalog(catalog);
             Search search = new Search(catalog.getCourses());
 
+            // A missing prerequisites file should not stop the rest of the planner.
+            PrerequisiteGraph prerequisites;
+            try {
+                prerequisites = new PrerequisiteGraph("prerequisites.csv");
+            } catch (IOException exception) {
+                System.out.println("Could not load prerequisites.csv: " + exception.getMessage());
+                prerequisites = new PrerequisiteGraph();
+            }
+
             System.out.println("5C Course Planner - Status Report 2 Prototype");
             System.out.println("Loaded " + catalog.size() + " distinct course codes.");
+            System.out.println("Loaded prerequisite data for " + prerequisites.size() + " courses (Pomona CS so far).");
             System.out.println("Source: Fall 2026 schedule, not a future course catalog.");
             System.out.println("Math major tracks follow the supplied Pomona catalog.");
             System.out.println("Other study themes are suggestions; requirements are display-only summaries.");
-            System.out.println("Prerequisites, progress, and time conflicts are not checked yet.");
+            System.out.println("Progress and time conflicts are not checked yet.");
 
             Scanner keyboard = new Scanner(System.in);
             boolean running = true;
@@ -329,15 +385,18 @@ public class MajorTrackPlanner {
                 System.out.println("\nMain menu:");
                 System.out.println("1. Browse/search majors and minors");
                 System.out.println("2. Search courses");
+                System.out.println("3. Look up course prerequisites");
                 System.out.println("0. Exit");
 
-                int choice = readChoice(keyboard, 2);
+                int choice = readChoice(keyboard, 3);
                 if (choice == 0) {
                     running = false;
                 } else if (choice == 1) {
                     showProgramMenu(keyboard, programs);
-                } else {
+                } else if (choice == 2) {
                     showSearchMenu(keyboard, search);
+                } else {
+                    showPrerequisiteMenu(keyboard, search, prerequisites);
                 }
             }
             System.out.println("Goodbye!");
