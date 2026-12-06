@@ -146,16 +146,18 @@ public class MajorTrackPlanner {
         System.out.println("- Assumes Fall 2026 catalog courses are offered every semester.");
         System.out.println("- Prerequisite coverage is incomplete outside the loaded graph.");
         System.out.println("- Track lists are suggestions/summaries, not an official degree checklist.");
-        System.out.println("- Time conflicts are not checked; max 4 major/minor courses per semester.");
+        System.out.println("- Time conflicts are not checked; courses are spread across 8 semesters (max 4 major/minor courses each).");
+        System.out.println("- Empty terms are intentional room for GEs and other courses.");
 
         for (int sem = 0; sem < plan.size(); sem++) {
             ArrayList<Course> courses = plan.get(sem);
-            if (courses.isEmpty()) {
-                continue;
-            }
             System.out.println("\n" + ScheduleGenerator.semesterLabel(sem) + ":");
-            for (Course course : courses) {
-                System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName());
+            if (courses.isEmpty()) {
+                System.out.println("  (no major/minor courses — leave room for GEs / electives)");
+            } else {
+                for (Course course : courses) {
+                    System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName());
+                }
             }
         }
 

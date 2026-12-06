@@ -86,8 +86,17 @@ public class ScheduleGenerator {
             // Readiness uses only earlier semesters so a course and its
             // prerequisite are never packed into the same term.
             ArrayList<String> priorCodes = new ArrayList<>(plannedCodes);
+            int remainingSemesters = SEMESTER_COUNT - sem;
+            // Spread courses across the full 4 years instead of filling
+            // early terms to the max and leaving later years empty.
+            int target = 0;
+            if (!remaining.isEmpty()) {
+                int evenly = (remaining.size() + remainingSemesters - 1) / remainingSemesters;
+                target = Math.min(maxPerSemester, Math.max(1, evenly));
+            }
+
             boolean placedSomething = true;
-            while (semester.size() < maxPerSemester && placedSomething) {
+            while (semester.size() < target && placedSomething) {
                 placedSomething = false;
                 for (int i = 0; i < remaining.size(); i++) {
                     Course candidate = remaining.get(i);
