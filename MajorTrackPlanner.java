@@ -3,10 +3,8 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Runs the Status Report 1 prototype: choose a major, view tracks, select a track,
- * or search courses by code, title, department, or instructor.
- * Only Computer Science tracks are implemented. Courses come from the uploaded CSV.
- * The five themes are suggested study areas, not official major tracks.
+ * Runs the major, minor, track, and course-search menus.
+ * Math major tracks follow the supplied catalog; other themes are suggestions.
  *
  * @author Andrey Motchenko
  * @author Franklyn Forson (Search menu)
@@ -14,117 +12,66 @@ import java.util.Scanner;
  */
 public class MajorTrackPlanner {
 
-    /**
-     * Loads the CSV and runs the major, search, and track menus until the user exits.
-     *
-     * @param args optional CSV filename; otherwise uses fall_2026_course_schedule.csv
-     */
-    public static void main(String[] args) {
-        String filename = "fall_2026_course_schedule.csv";
-        if (args.length > 0) {
-            filename = args[0];
-        }
+    /** Opens the major/minor filter and subject-name search. */
+    private static void showProgramMenu(Scanner keyboard, ProgramCatalog programs) {
+        boolean browsing = true;
+        while (browsing) {
+            System.out.println("\nBrowse/search programs:");
+            System.out.println("1. Majors");
+            System.out.println("2. Minors");
+            System.out.println("3. Both");
+            System.out.println("0. Back to main menu");
 
-        try {
-            CourseCatalog catalog = new CourseCatalog(filename);
-            ArrayList<Major> majors = new ArrayList<>();
-            majors.add(createComputerScienceMajor(catalog));
-            Search search = new Search(catalog.getCourses());
-            int searchMenuNumber = majors.size() + 1;
-
-            System.out.println("5C Course Planner - Status Report 1 Prototype");
-            System.out.println("Loaded " + catalog.size() + " distinct course codes.");
-            System.out.println("Source: Fall 2026 schedule, not a future course catalog.");
-            System.out.println("Tracks are suggestions, not official degree requirements.");
-            System.out.println("Prerequisites, progress, and time conflicts are not checked yet.");
-
-            Scanner keyboard = new Scanner(System.in);
-            boolean running = true;
-            while (running) {
-                System.out.println("\nMain menu:");
-                for (int i = 0; i < majors.size(); i++) {
-                    System.out.println((i + 1) + ". " + majors.get(i).getName());
+            int choice = readChoice(keyboard, 3);
+            if (choice == 0) {
+                browsing = false;
+            } else {
+                String type = "All";
+                if (choice == 1) {
+                    type = "Major";
+                } else if (choice == 2) {
+                    type = "Minor";
                 }
-                System.out.println(searchMenuNumber + ". Search courses");
-                System.out.println("0. Exit");
 
-                int choice = readChoice(keyboard, searchMenuNumber);
-                if (choice == 0) {
-                    running = false;
-                } else if (choice == searchMenuNumber) {
-                    showSearchMenu(keyboard, search);
-                } else {
-                    // Menu numbers start at 1, but ArrayList indexes start at 0.
-                    showTrackMenu(keyboard, majors.get(choice - 1));
+                System.out.print("Enter subject name (CS, math, econ), or press Enter for all: ");
+                if (!keyboard.hasNextLine()) {
+                    return;
                 }
+                String query = keyboard.nextLine();
+                ArrayList<Major> matches = programs.searchPrograms(query, type);
+                showProgramResults(keyboard, matches);
             }
-            System.out.println("Goodbye!");
-        } catch (IOException exception) {
-            System.out.println("Could not load the CSV: " + exception.getMessage());
-        } catch (IllegalArgumentException exception) {
-            System.out.println("Could not build the tracks: " + exception.getMessage());
         }
     }
 
-    /**
-     * Builds five project-created CS themes using exact course codes in the CSV.
-     * Shared foundation examples are stored once, separately from the tracks.
-     * List order is for display; it does not assert prerequisite relationships.
-     *
-     * @param catalog the distinct CS courses read from the supplied schedule
-     * @return the Computer Science major and its suggested tracks
-     */
+    /** Lists matching programs and opens the selected program's tracks. */
+    private static void showProgramResults(Scanner keyboard, ArrayList<Major> matches) {
+        if (matches.isEmpty()) {
+            System.out.println("No matching majors or minors found.");
+            return;
+        }
+
+        boolean choosing = true;
+        while (choosing) {
+            System.out.println("\nMatching programs:");
+            for (int i = 0; i < matches.size(); i++) {
+                System.out.println((i + 1) + ". " + matches.get(i).getDisplayName());
+            }
+            System.out.println("0. Back to program search");
+
+            int choice = readChoice(keyboard, matches.size());
+            if (choice == 0) {
+                choosing = false;
+            } else {
+                // Menu choices start at 1; ArrayList indexes start at 0.
+                showTrackMenu(keyboard, matches.get(choice - 1));
+            }
+        }
+    }
+
+    /** Keeps the original CS-major builder available to existing callers. */
     public static Major createComputerScienceMajor(CourseCatalog catalog) {
-        Major major = new Major("Computer Science");
-        major.addFoundationCourse(catalog.getCourse("CSCI051 PO"));
-        major.addFoundationCourse(catalog.getCourse("CSCI054 PO"));
-        major.addFoundationCourse(catalog.getCourse("CSCI062 PO"));
-        major.addFoundationCourse(catalog.getCourse("CSCI101 PO"));
-        major.addFoundationCourse(catalog.getCourse("CSCI105 PO"));
-        major.addFoundationCourse(catalog.getCourse("CSCI140 PO"));
-
-        ArrayList<Course> software = new ArrayList<>();
-        software.add(catalog.getCourse("CSCI123 HM"));
-        software.add(catalog.getCourse("CSCI131 HM"));
-        software.add(catalog.getCourse("CSCI133 HM"));
-        software.add(catalog.getCourse("CSCI134 PO"));
-        major.addTrack("Software Engineering and Systems",
-                "Explore software projects, programming languages, databases, and operating systems.",
-                software);
-
-        ArrayList<Course> artificialIntelligence = new ArrayList<>();
-        artificialIntelligence.add(catalog.getCourse("CSCI158 PZ"));
-        artificialIntelligence.add(catalog.getCourse("CSCI152 HM"));
-        artificialIntelligence.add(catalog.getCourse("CSCI159 HM"));
-        major.addTrack("Artificial Intelligence and Machine Learning",
-                "Explore machine learning, neural networks, and natural language processing.",
-                artificialIntelligence);
-
-        ArrayList<Course> data = new ArrayList<>();
-        data.add(catalog.getCourse("CSCI036 CM"));
-        data.add(catalog.getCourse("CSCI133 HM"));
-        data.add(catalog.getCourse("CSCI143 CM"));
-        data.add(catalog.getCourse("CSCI145 CM"));
-        major.addTrack("Data Science and Databases",
-                "Explore data science foundations, database systems, big data, and data mining.",
-                data);
-
-        ArrayList<Course> theory = new ArrayList<>();
-        theory.add(catalog.getCourse("CSCI181AFHM"));
-        theory.add(catalog.getCourse("CSCI181AGPO"));
-        major.addTrack("Theory and Advanced Algorithms",
-                "Explore advanced data structures and algorithmic game theory.",
-                theory);
-
-        ArrayList<Course> humanCentered = new ArrayList<>();
-        humanCentered.add(catalog.getCourse("CSCI120 HM"));
-        humanCentered.add(catalog.getCourse("CSCI181ACHM"));
-        humanCentered.add(catalog.getCourse("CSCI181E PO"));
-        major.addTrack("Human-Centered and Responsible Computing",
-                "Explore human-centered methods, experiments in human vision, and software ethics.",
-                humanCentered);
-
-        return major;
+        return ProgramCatalog.createComputerScienceMajor(catalog);
     }
 
     /**
@@ -260,7 +207,7 @@ public class MajorTrackPlanner {
 
     /**
      * Displays a major's tracks, saves each selection, and prints its courses.
-     * Entering zero returns to the major menu.
+     * Entering zero returns to the matching-programs menu.
      *
      * @param keyboard the existing console-input Scanner
      * @param major the major selected by the user
@@ -268,11 +215,15 @@ public class MajorTrackPlanner {
     private static void showTrackMenu(Scanner keyboard, Major major) {
         boolean choosing = true;
         while (choosing) {
-            System.out.println("\nSuggested tracks for " + major.getName() + ":");
+            System.out.println("\n" + major.getTrackHeading() + " for " + major.getDisplayName() + ":");
             for (int i = 0; i < major.getTrackCount(); i++) {
-                System.out.println((i + 1) + ". " + major.getTrackName(i));
+                String selected = "";
+                if (i == major.getSelectedTrackIndex()) {
+                    selected = " (selected)";
+                }
+                System.out.println((i + 1) + ". " + major.getTrackName(i) + selected);
             }
-            System.out.println("0. Back to majors");
+            System.out.println("0. Back to matching programs");
 
             int choice = readChoice(keyboard, major.getTrackCount());
             if (choice == 0) {
@@ -282,13 +233,31 @@ public class MajorTrackPlanner {
                 int selected = major.getSelectedTrackIndex();
                 System.out.println("\nSelected track: " + major.getTrackName(selected));
                 System.out.println(major.getTrackDescription(selected));
-                System.out.println("\nShared foundation examples:");
+                System.out.println("Selection saved for this program during this run.");
+                ArrayList<String> shared = major.getSharedRequirements();
+                if (!shared.isEmpty()) {
+                    System.out.println("\nShared requirements (catalog summary):");
+                    printRequirements(shared);
+                }
+                ArrayList<String> requirements = major.getTrackRequirements(selected);
+                if (!requirements.isEmpty()) {
+                    System.out.println("\nTrack requirements (catalog summary):");
+                    printRequirements(requirements);
+                }
+                System.out.println("\nShared course examples found in CSV:");
                 printCourses(major.getFoundationCourses());
-                System.out.println("\nTrack-specific course suggestions:");
+                System.out.println("\nRelated course options found in CSV (not a complete plan):");
                 printCourses(major.getTrackCourses(selected));
-                System.out.println("These lists are not a complete degree checklist or prerequisite sequence.");
-                System.out.println("Check required labs, permissions, and prerequisites before enrolling.");
+                System.out.println("[not in CSV] means the exact code is absent from the supplied file.");
+                System.out.println("No substitutions, prerequisite checks, or degree-completion checks are made.");
             }
+        }
+    }
+
+    /** Prints the stored requirement groups without checking completion. */
+    private static void printRequirements(ArrayList<String> requirements) {
+        for (String requirement : requirements) {
+            System.out.println("  - " + requirement);
         }
     }
 
@@ -328,6 +297,54 @@ public class MajorTrackPlanner {
                 // A word, decimal, or oversized integer is not a valid menu number.
             }
             System.out.println("Please enter a whole number from 0 to " + maximum + ".");
+        }
+    }
+
+       /**
+     * Loads the CSV and runs the major, search, and track menus until the user exits.
+     *
+     * @param args optional CSV filename; otherwise uses fall_2026_course_schedule.csv
+     */
+    public static void main(String[] args) {
+        String filename = "fall_2026_course_schedule.csv";
+        if (args.length > 0) {
+            filename = args[0];
+        }
+
+        try {
+            CourseCatalog catalog = new CourseCatalog(filename);
+            ProgramCatalog programs = new ProgramCatalog(catalog);
+            Search search = new Search(catalog.getCourses());
+
+            System.out.println("5C Course Planner - Status Report 2 Prototype");
+            System.out.println("Loaded " + catalog.size() + " distinct course codes.");
+            System.out.println("Source: Fall 2026 schedule, not a future course catalog.");
+            System.out.println("Math major tracks follow the supplied Pomona catalog.");
+            System.out.println("Other study themes are suggestions; requirements are display-only summaries.");
+            System.out.println("Prerequisites, progress, and time conflicts are not checked yet.");
+
+            Scanner keyboard = new Scanner(System.in);
+            boolean running = true;
+            while (running) {
+                System.out.println("\nMain menu:");
+                System.out.println("1. Browse/search majors and minors");
+                System.out.println("2. Search courses");
+                System.out.println("0. Exit");
+
+                int choice = readChoice(keyboard, 2);
+                if (choice == 0) {
+                    running = false;
+                } else if (choice == 1) {
+                    showProgramMenu(keyboard, programs);
+                } else {
+                    showSearchMenu(keyboard, search);
+                }
+            }
+            System.out.println("Goodbye!");
+        } catch (IOException exception) {
+            System.out.println("Could not load the CSV: " + exception.getMessage());
+        } catch (IllegalArgumentException exception) {
+            System.out.println("Could not build the tracks: " + exception.getMessage());
         }
     }
 }

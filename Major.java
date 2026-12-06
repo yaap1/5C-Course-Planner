@@ -1,16 +1,19 @@
 import java.util.ArrayList;
 
 /**
- * Stores a major's name, shared foundation courses, and suggested study tracks.
- * The tracks are project-created themes, not official degree requirements.
+ * Stores a major or minor, its tracks, and display-only requirement summaries.
  *
- * @author Andrey Motchenko
+ * @author Andrei Motchenko
  */
 public class Major {
     private String name;
+    private String type;
     private ArrayList<Course> foundationCourses;
     private ArrayList<String> trackNames;
     private ArrayList<String> trackDescriptions;
+    private String trackHeading;
+    private ArrayList<String> sharedRequirements;
+    private ArrayList<ArrayList<String>> trackRequirements;
 
     // Matching indexes connect a track's name, description, and course list.
     // Each inner ArrayList contains the courses for exactly one track.
@@ -23,10 +26,22 @@ public class Major {
      * @param name the name displayed in the major menu
      */
     public Major(String name) {
+        this(name, "Major");
+    }
+
+    /** Creates an empty major or minor. */
+    public Major(String name, String type) {
+        if (!type.equals("Major") && !type.equals("Minor")) {
+            throw new IllegalArgumentException("Type must be Major or Minor.");
+        }
         this.name = name;
+        this.type = type;
         foundationCourses = new ArrayList<>();
         trackNames = new ArrayList<>();
         trackDescriptions = new ArrayList<>();
+        trackHeading = "Suggested tracks";
+        sharedRequirements = new ArrayList<>();
+        trackRequirements = new ArrayList<>();
         courseTracks = new ArrayList<>();
         selectedTrackIndex = -1;
     }
@@ -58,6 +73,37 @@ public class Major {
         trackNames.add(trackName);
         trackDescriptions.add(description);
         courseTracks.add(new ArrayList<>(courses));
+        trackRequirements.add(new ArrayList<>());
+    }
+
+    /** Sets the menu label for official tracks or suggested themes. */
+    public void setTrackHeading(String heading) {
+        trackHeading = heading;
+    }
+
+    /** Returns the track menu label. */
+    public String getTrackHeading() {
+        return trackHeading;
+    }
+
+    /** Adds a requirement summary shared by every track. */
+    public void addSharedRequirement(String requirement) {
+        sharedRequirements.add(requirement);
+    }
+
+    /** Returns a copy of the shared requirement summaries. */
+    public ArrayList<String> getSharedRequirements() {
+        return new ArrayList<>(sharedRequirements);
+    }
+
+    /** Adds a requirement summary to one track. */
+    public void addTrackRequirement(int index, String requirement) {
+        trackRequirements.get(index).add(requirement);
+    }
+
+    /** Returns a copy of one track's requirement summaries. */
+    public ArrayList<String> getTrackRequirements(int index) {
+        return new ArrayList<>(trackRequirements.get(index));
     }
 
     /**
@@ -67,6 +113,16 @@ public class Major {
      */
     public String getName() {
         return name;
+    }
+
+    /** Returns Major or Minor. */
+    public String getType() {
+        return type;
+    }
+
+    /** Returns the subject name and program type for menus. */
+    public String getDisplayName() {
+        return name + " " + type;
     }
 
     /**
