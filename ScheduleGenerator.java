@@ -83,12 +83,15 @@ public class ScheduleGenerator {
 
         for (int sem = 0; sem < SEMESTER_COUNT; sem++) {
             ArrayList<Course> semester = semesters.get(sem);
+            // Readiness uses only earlier semesters so a course and its
+            // prerequisite are never packed into the same term.
+            ArrayList<String> priorCodes = new ArrayList<>(plannedCodes);
             boolean placedSomething = true;
             while (semester.size() < maxPerSemester && placedSomething) {
                 placedSomething = false;
                 for (int i = 0; i < remaining.size(); i++) {
                     Course candidate = remaining.get(i);
-                    if (isReady(candidate, plannedCodes, planCodes)) {
+                    if (isReady(candidate, priorCodes, planCodes)) {
                         semester.add(candidate);
                         plannedCodes.add(candidate.getCourseCode());
                         remaining.remove(i);
@@ -195,7 +198,8 @@ public class ScheduleGenerator {
 
         ArrayList<ArrayList<Course>> twoPer = generator.generate(major, 0, 2);
         System.out.println("max2 sem0 -> " + codes(twoPer.get(0)) + " (expect [TESTA])");
-        System.out.println("max2 sem1 -> " + codes(twoPer.get(1)) + " (expect [TESTB, TESTC])");
+        System.out.println("max2 sem1 -> " + codes(twoPer.get(1)) + " (expect [TESTB])");
+        System.out.println("max2 sem2 -> " + codes(twoPer.get(2)) + " (expect [TESTC])");
 
         // External prereq only: should not block placement.
         PrerequisiteGraph external = new PrerequisiteGraph();
