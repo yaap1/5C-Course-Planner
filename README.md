@@ -2,9 +2,7 @@
 
 ## Description
 
-The 5C Course Planner is an application designed to help students at Pomona College and the other Claremont Colleges plan their courses and track their academic progress.
-
-The application allows students to search for courses across the 5Cs, explore majors and minors, select study tracks, check prerequisites, track completed courses, and generate personalized four-year schedules.
+The 5C Course Planner is a Java-based application designed to help students at Pomona College and the other Claremont Colleges simplify their academic planning. It brings course information, major and minor requirements, and prerequisite information together in one place. Students can search for courses across the 5Cs, explore majors and minors, select study tracks based on their interests, and view direct and indirect course prerequisites. The application also allows students to manage completed courses, track their academic progress, and generate personalized four-year schedules based on their selected program and recorded prerequisite requirements.
 
 ## Authors
 

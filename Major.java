@@ -83,7 +83,6 @@ public class Major {
     /** Sets the menu label for official tracks or suggested themes. 
      * 
      * @param heading the heading displayed for the program's tracks
-     * 
     */
     public void setTrackHeading(String heading) {
         trackHeading = heading;
@@ -92,7 +91,6 @@ public class Major {
     /** Returns the track menu label. 
      * 
      * @return the heading for the program's tracks
-     * 
     */
     public String getTrackHeading() {
         return trackHeading;
@@ -101,7 +99,6 @@ public class Major {
     /** Adds a requirement summary shared by every track. 
      * 
      * @param requirement the requirement shared across all tracks
-     * 
     */
     public void addSharedRequirement(String requirement) {
         sharedRequirements.add(requirement);
@@ -119,7 +116,6 @@ public class Major {
      * 
      * @param index the index of the track
      * @param requirement the requirement to add to the track
-     * 
     */
     public void addTrackRequirement(int index, String requirement) {
         trackRequirements.get(index).add(requirement);
@@ -129,7 +125,6 @@ public class Major {
      * 
      * @param index the index of the track
      * @return a list of requirements for the specified track
-     * 
     */
     public ArrayList<String> getTrackRequirements(int index) {
         return new ArrayList<>(trackRequirements.get(index));
@@ -147,7 +142,6 @@ public class Major {
     /** Returns Major or Minor. 
      * 
      * @return the program type (Major or Minor)
-     * 
     */
     public String getType() {
         return type;
@@ -156,7 +150,6 @@ public class Major {
     /** Returns the subject name and program type for menus. 
      * 
      * @return the display name of the program
-     * 
     */
     public String getDisplayName() {
         return name + " " + type;
@@ -166,7 +159,6 @@ public class Major {
      * Returns a copy of the shared foundation list.
      *
      * @return foundation courses without exposing the internal list
-     * 
      */
     public ArrayList<Course> getFoundationCourses() {
         return new ArrayList<>(foundationCourses);
@@ -176,7 +168,6 @@ public class Major {
      * Returns the number of tracks available for this major.
      *
      * @return the number of inner lists in courseTracks
-     * 
      */
     public int getTrackCount() {
         return courseTracks.size();
@@ -187,7 +178,6 @@ public class Major {
      *
      * @param index the track index, from zero through getTrackCount() - 1
      * @return the track name
-     * 
      */
     public String getTrackName(int index) {
         return trackNames.get(index);
@@ -198,7 +188,6 @@ public class Major {
      *
      * @param index the track index
      * @return the track description
-     * 
      */
     public String getTrackDescription(int index) {
         return trackDescriptions.get(index);
@@ -208,8 +197,7 @@ public class Major {
      * Returns a copy of one track's course list.
      *
      * @param index the track index
-     * @return the suggested courses in that track
-     * 
+     * @return the suggested courses in that track s
      */
     public ArrayList<Course> getTrackCourses(int index) {
         return new ArrayList<>(courseTracks.get(index));
