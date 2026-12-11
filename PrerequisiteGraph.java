@@ -20,7 +20,9 @@ import java.util.HashSet;
  *
  * @author Jack
  * @author Ohemaa Yaa Premuh (Prerequisite eligibility checking
- * (meets prerequisite method) and testing)
+ * (meets prerequisite method), DFS prerequisite chain traversal 
+ * (describePrerequisiteChain and buildPrerequisiteChain),
+ * cycle detection, and testing)
  */
 public class PrerequisiteGraph
 {
