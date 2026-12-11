@@ -2,7 +2,7 @@
 
 ## Description
 
-The 5C Course Planner is a Java-based application designed to help students at Pomona College and the other Claremont Colleges simplify their academic planning. It brings course information, major and minor requirements, and prerequisite information together in one place. Students can search for courses across the 5Cs, explore majors and minors, select study tracks based on their interests, and view direct and indirect course prerequisites. The application also allows students to manage completed courses, track their academic progress, and generate personalized four-year schedules based on their selected program and recorded prerequisite requirements.
+The 5C Course Planner is a Java-based application designed to help students at Pomona College and the other Claremont Colleges simplify their academic planning. Our application brings together course information, major and minor requirements, and prerequisite information together in one place. Students can search for courses across the 5Cs, explore majors and minors, select study tracks based on their interests, and view direct and indirect course prerequisites (prerequisites of a course and prerequisites of its prerequisites). The application also allows students to manage completed courses, track their academic progress, and generate personalized four-year schedules based on their selected program and recorded prerequisite requirements.
 
 ## Authors
 
@@ -13,18 +13,35 @@ The 5C Course Planner is a Java-based application designed to help students at P
 
 ## Features
 
-- **Browse majors and minors:** Explore Computer Science, Mathematics and Economics majors and minors, view associated courses and select study tracks.
+- **Browse majors and minors:** Explore Computer Science, Mathematics and Economics majors and minors, view their foundation courses and academic requirements, and select study tracks based on areas of interest.
 
-- **Course search:** Search for courses across the 5Cs by course code, title, department or instructor. Each course
-displays course sections, instructors and meeting times.
+- **Course search:** Search for courses across the 5Cs by course code, title, department or instructor. The application supports partial searches and displays matching courses, sections, instructors, meeting days, times and locations. When searching by instructor, users can select a specific instructor from a list of matching names.
 
-- **Prerequisite lookup:** View direct and indirect course prerequisites (prerequisites of a course and prerequisites of its prerequisites). For example, CS140 requires CS62 (direct prerequisite), and CS62 requires CS51 (indirect prerequisite of CS140). Users can also view alternative prerequisite options and check their eligibility based on completed courses.
+- **Prerequisite lookup:** View direct and indirect course prerequisites (prerequisites of a course and prerequisites of its prerequisites). For example, CS140 requires CS62 (direct prerequisite), and CS62 requires CS51 or an equivalent introductory course (indirect prerequisite of CS140). The application distinguishes between prerequisites that must all be satisfied (AND) and alternative prerequisite options (OR).
 
-- **Schedule generation:** Generate a personalized four-year schedule based on the selected major or minor, study track, completed courses and recorded prerequisites.
+- **Schedule generation:** Generate a four-year schedule based on the selected major or minor, study track, completed courses and recorded prerequisites. The application distributes courses across eight semesters, excludes previously completed courses and attempts to schedule prerequisites before dependent courses. Courses that cannot be scheduled are displayed separately.
 
-- **Completed course management:** Add, remove and view completed courses during the current session.
+- **Completed course management:** Add, remove and view completed courses during the current session. The application validates course codes against the course catalog and prevents duplicate entries. Completed courses are used in prerequisite checking, schedule generation and progress tracking.
 
-- **Progress tracking:** View completed and remaining foundation (core courses associated with a major or minor) and track courses (courses associated with the selected area of specialization), along with their completion percentages.
+- **Progress tracking:** View completed and remaining foundation courses (core courses associated with a major or minor) and track courses (courses associated with the selected area of specialization). The application displays the number of completed courses, total required courses and completion percentages for both categories.
+
+## Project Structure
+
+We organized our application into separate classes based on their functionality.
+
+| Class | Description |
+|---|---|
+| `FiveCCoursePlanner.java` | Serves as the main entry point, loads the datasets, initializes the application components and launches the main menu. |
+| `PlannerMenu.java` | Handles user interaction, menu navigation, input validation and integration of the different features. |
+| `Course.java` | Represents an individual course and stores its course code, title, department, college and associated sections. |
+| `CourseSection.java` | Represents an individual course section, including its instructors, meeting days, times and location. |
+| `CourseCatalog.java` | Loads course information from the CSV dataset and uses an ArrayList and HashMap to store and efficiently retrieve courses. |
+| `Search.java` | Handles course searches by course code, title, department and instructor. |
+| `Major.java` | Represents a major or minor and manages its foundation courses, study tracks and academic requirements. |
+| `ProgramCatalog.java` | Creates and manages the supported majors, minors and their associated study tracks. |
+| `PrerequisiteGraph.java` | Uses a directed graph to represent prerequisite relationships, handle alternative prerequisite options, check eligibility and explore direct and indirect prerequisites using depth-first search (DFS). |
+| `StudentProgress.java` | Uses a HashSet to store completed courses and supports adding, removing and checking completed courses. |
+| `ScheduleGenerator.java` | Generates personalized four-year schedules based on the selected major or minor, study track, completed courses and recorded prerequisite relationships. |
 
 ## How to Run the Application
 
