@@ -181,6 +181,7 @@ public class ScheduleGenerator {
 
     /**
      * Smoke tests over a tiny in-memory major and prerequisite graph.
+     * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
         PrerequisiteGraph graph = new PrerequisiteGraph();

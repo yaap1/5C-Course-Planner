@@ -277,7 +277,12 @@ public class PlannerMenu {
         }
     }
 
-    /** Keeps the original CS-major builder available to existing callers. */
+    /** Keeps the original CS-major builder available to existing callers. 
+     * 
+     * @param catalog the catalog containing available courses
+     * @return the Computer Science major
+     * 
+     */
     public static Major createComputerScienceMajor(CourseCatalog catalog) {
         return ProgramCatalog.createComputerScienceMajor(catalog);
     }

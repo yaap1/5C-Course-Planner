@@ -9,6 +9,13 @@ import java.util.Scanner;
  * @author Ohemaa Premuh (Application structure and main entry point for our program)
  */
 public class FiveCCoursePlanner {
+
+    /**
+     * Loads the course and prerequisite data to initialize the application
+     * and launches the main menu.
+     *
+     * @param args optional command-line arguments specifying the course CSV file
+     */
     public static void main(String[] args) {
         String filename = "fall_2026_course_schedule.csv";
         if (args.length > 0) {

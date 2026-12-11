@@ -29,7 +29,11 @@ public class Major {
         this(name, "Major");
     }
 
-    /** Creates an empty major or minor. */
+    /** Creates an empty major or minor. 
+     * 
+     * @param name the name of the academic program
+     * @param type the type of program (Major or Minor)
+     */
     public Major(String name, String type) {
         if (!type.equals("Major") && !type.equals("Minor")) {
             throw new IllegalArgumentException("Type must be Major or Minor.");
@@ -76,32 +80,57 @@ public class Major {
         trackRequirements.add(new ArrayList<>());
     }
 
-    /** Sets the menu label for official tracks or suggested themes. */
+    /** Sets the menu label for official tracks or suggested themes. 
+     * 
+     * @param heading the heading displayed for the program's tracks
+     * 
+    */
     public void setTrackHeading(String heading) {
         trackHeading = heading;
     }
 
-    /** Returns the track menu label. */
+    /** Returns the track menu label. 
+     * 
+     * @return the heading for the program's tracks
+     * 
+    */
     public String getTrackHeading() {
         return trackHeading;
     }
 
-    /** Adds a requirement summary shared by every track. */
+    /** Adds a requirement summary shared by every track. 
+     * 
+     * @param requirement the requirement shared across all tracks
+     * 
+    */
     public void addSharedRequirement(String requirement) {
         sharedRequirements.add(requirement);
     }
 
-    /** Returns a copy of the shared requirement summaries. */
+    /** Returns a copy of the shared requirement summaries. 
+     * 
+     * @return a list of shared program requirements
+    */
     public ArrayList<String> getSharedRequirements() {
         return new ArrayList<>(sharedRequirements);
     }
 
-    /** Adds a requirement summary to one track. */
+    /** Adds a requirement summary to one track. 
+     * 
+     * @param index the index of the track
+     * @param requirement the requirement to add to the track
+     * 
+    */
     public void addTrackRequirement(int index, String requirement) {
         trackRequirements.get(index).add(requirement);
     }
 
-    /** Returns a copy of one track's requirement summaries. */
+    /** Returns a copy of one track's requirement summaries. 
+     * 
+     * @param index the index of the track
+     * @return a list of requirements for the specified track
+     * 
+    */
     public ArrayList<String> getTrackRequirements(int index) {
         return new ArrayList<>(trackRequirements.get(index));
     }
@@ -115,12 +144,20 @@ public class Major {
         return name;
     }
 
-    /** Returns Major or Minor. */
+    /** Returns Major or Minor. 
+     * 
+     * @return the program type (Major or Minor)
+     * 
+    */
     public String getType() {
         return type;
     }
 
-    /** Returns the subject name and program type for menus. */
+    /** Returns the subject name and program type for menus. 
+     * 
+     * @return the display name of the program
+     * 
+    */
     public String getDisplayName() {
         return name + " " + type;
     }
@@ -129,6 +166,7 @@ public class Major {
      * Returns a copy of the shared foundation list.
      *
      * @return foundation courses without exposing the internal list
+     * 
      */
     public ArrayList<Course> getFoundationCourses() {
         return new ArrayList<>(foundationCourses);
@@ -138,6 +176,7 @@ public class Major {
      * Returns the number of tracks available for this major.
      *
      * @return the number of inner lists in courseTracks
+     * 
      */
     public int getTrackCount() {
         return courseTracks.size();
@@ -148,6 +187,7 @@ public class Major {
      *
      * @param index the track index, from zero through getTrackCount() - 1
      * @return the track name
+     * 
      */
     public String getTrackName(int index) {
         return trackNames.get(index);
@@ -158,6 +198,7 @@ public class Major {
      *
      * @param index the track index
      * @return the track description
+     * 
      */
     public String getTrackDescription(int index) {
         return trackDescriptions.get(index);
@@ -168,6 +209,7 @@ public class Major {
      *
      * @param index the track index
      * @return the suggested courses in that track
+     * 
      */
     public ArrayList<Course> getTrackCourses(int index) {
         return new ArrayList<>(courseTracks.get(index));

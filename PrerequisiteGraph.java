@@ -532,6 +532,8 @@ public class PrerequisiteGraph
     /**
      * Part 1 tests the graph structure on made-up course codes.
      * Part 2 loads the real prerequisites.csv and prints a few courses.
+     * @param args command-line arguments (not used)
+     * 
      */
     public static void main(String[] args)
     {

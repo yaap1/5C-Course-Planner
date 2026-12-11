@@ -54,6 +54,11 @@ public class StudentProgress {
         return new HashSet<>(completedCourses); //return a copy so other classes cant modify the hashset
     }
 
+    /**
+     * Tests the completed course management methods.
+     *
+     * @param args command-line arguments (not used)
+     */
     public static void main(String[] args) {
         StudentProgress student = new StudentProgress();
 

@@ -100,6 +100,11 @@ public class CourseSection{
         + "Location: " + this.location + "\n" + "Professors: " + this.professors;
     }
 
+    /**
+     * Tests the CourseSection class and its methods.
+     *
+     * @param args command-line arguments (not used)
+     */
     public static void main(String[] args) {
         ArrayList<String> professors = new ArrayList<>();
         professors.add("Kauchak");

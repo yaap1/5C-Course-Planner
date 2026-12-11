@@ -9,7 +9,11 @@ import java.util.ArrayList;
 public class ProgramCatalog {
     private ArrayList<Major> programs;
 
-    /** Creates the six programs supported by this prototype. */
+    /** Creates the six programs supported by this prototype.
+     * 
+     * @param catalog the catalog containing available courses
+     * 
+    */
     public ProgramCatalog(CourseCatalog catalog) {
         programs = new ArrayList<>();
         programs.add(createComputerScienceMajor(catalog));
@@ -20,7 +24,13 @@ public class ProgramCatalog {
         programs.add(createEconomicsMinor(catalog));
     }
 
-    /** Searches subject names and filters by Major, Minor, or All. */
+    /** Searches subject names and filters by Major, Minor, or All. 
+     * 
+     * @param query the search text used to find programs
+     * @param type the type of program to search for
+     * @return a list of matching programs
+     * 
+    */
     public ArrayList<Major> searchPrograms(String query, String type) {
         ArrayList<Major> matches = new ArrayList<>();
         String text = query.trim().toLowerCase();
@@ -38,7 +48,12 @@ public class ProgramCatalog {
         return matches;
     }
 
-    /** Keeps the five existing CS major tracks. */
+    /** Keeps the five existing CS major tracks. 
+     * 
+     * @param catalog the catalog containing available courses
+     * @return the Computer Science major
+     * 
+    */
     public static Major createComputerScienceMajor(CourseCatalog catalog) {
         Major major = new Major("Computer Science");
         addFoundationCourses(major, catalog, new String[] {

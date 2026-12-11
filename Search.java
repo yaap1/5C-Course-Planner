@@ -187,6 +187,7 @@ public class Search {
 
     /**
      * Smoke tests over a tiny in-memory catalog.
+     * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
         ArrayList<Course> catalog = new ArrayList<>();
