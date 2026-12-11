@@ -582,9 +582,10 @@ public class MajorTrackPlanner {
                 System.out.println("3. Look up course prerequisites");
                 System.out.println("4. Generate 4-year schedule");
                 System.out.println("5. Manage completed courses");
+                System.out.println("6. View major/minor progress");
                 System.out.println("0. Exit");
 
-                int choice = readChoice(keyboard, 5);
+                int choice = readChoice(keyboard, 6);
                 if (choice == 0) {
                     running = false;
                 } else if (choice == 1) {
