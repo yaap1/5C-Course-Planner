@@ -2,6 +2,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.HashMap;
 
 /**
  * Loads distinct courses from the supplied Fall 2026 schedule CSV.
@@ -14,6 +15,7 @@ import java.util.Scanner;
  */
 public class CourseCatalog {
     private ArrayList<Course> courses;
+    private HashMap<String, Course> courseMap;
 
     /**
      * Reads the CSV and creates one Course per distinct course code.
@@ -25,6 +27,7 @@ public class CourseCatalog {
      */
     public CourseCatalog(String filename) throws IOException {
         courses = new ArrayList<>();
+        courseMap = new HashMap<>();
 
         try (Scanner input = new Scanner(new File(filename), "UTF-8")) {
             if (!input.hasNextLine()) {
