@@ -475,6 +475,68 @@ public class MajorTrackPlanner {
         }
     }
 
+    /**
+     * Displays the menu for managing a student's completed courses.
+     *
+     * @param keyboard the scanner used to read user input
+     * @param catalog the catalog of available courses
+     * @param student the student's progress tracker
+     */
+    private static void showCompletedCoursesMenu(Scanner keyboard,
+            CourseCatalog catalog, StudentProgress student) {
+
+        while (true) {
+            System.out.println("\nManage completed courses:");
+            System.out.println("1. Add a completed course");
+            System.out.println("2. Remove a completed course");
+            System.out.println("3. View completed courses");
+            System.out.println("0. Back to main menu");
+
+            int choice = readChoice(keyboard, 3);
+
+            if (choice == 0) {
+                return;
+            } else if (choice == 1) {
+                System.out.print("Enter the course code: ");
+                String code = keyboard.nextLine().trim().toUpperCase();
+
+                try {
+                    Course course = catalog.getCourse(code);
+
+                    if (student.addCompletedCourse(course.getCourseCode())) {
+                        System.out.println("Course marked as completed.");
+                    } else {
+                        System.out.println("You have already completed this course.");
+                    }
+                } catch (IllegalArgumentException exception) {
+                    System.out.println("Course not found in the catalog.");
+                }
+            } else if (choice == 2) {
+                System.out.print("Enter the course code to remove: ");
+                String code = keyboard.nextLine().trim().toUpperCase();
+
+                if (student.removeCompletedCourse(code)) {
+                    System.out.println("Course removed from completed courses.");
+                } else {
+                    System.out.println("Course is not in your completed courses.");
+                }
+            } else if (choice == 3) {
+                if (student.getCompletedCourses().isEmpty()) {
+                    System.out.println("No completed courses yet.");
+                } else {
+                    System.out.println("\nCompleted courses:");
+
+                    for (String code : student.getCompletedCourses()) {
+                        Course course = catalog.getCourse(code);
+                        System.out.println("  " + code + " - " + course.getCourseName());
+                    }
+
+                    System.out.println("Total completed courses: " + student.getCompletedCourses().size());
+                }
+            }
+        }
+    }
+
        /**
      * Loads the CSV and runs the major, search, and track menus until the user exits.
      *
