@@ -1,4 +1,3 @@
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -13,7 +12,7 @@ import java.util.Scanner;
  * prerequisite eligibility checking and adding the options to menu, DFS prerequisite chain
  * display, and integration of these features into the main menu)
  */
-public class MajorTrackPlanner {
+public class PlannerMenu {
 
     /**
      * Lets the user find a course by code or title, pick one from a numbered list,
@@ -714,76 +713,47 @@ private static void showProgressMenu(Scanner keyboard,
         System.out.println("Progress reflects listed courses, not all official degree requirements.");
     }
 
-       /**
-     * Loads the CSV and runs the major, search, and track menus until the user exits.
+    /**
+     * Runs the main menu until the user chooses to exit.
      *
-     * @param args optional CSV filename; otherwise uses fall_2026_course_schedule.csv
+     * @param keyboard the scanner used to read user input
+     * @param catalog the course catalog
+     * @param programs the catalog of majors and minors
+     * @param search the course search object
+     * @param prerequisites the prerequisite graph
+     * @param student the student's progress tracker
      */
-    public static void main(String[] args) {
-        String filename = "fall_2026_course_schedule.csv";
-        if (args.length > 0) {
-            filename = args[0];
-        }
+    public static void run(Scanner keyboard, CourseCatalog catalog,
+            ProgramCatalog programs, Search search,
+            PrerequisiteGraph prerequisites, StudentProgress student) {
+                boolean running = true;
+                while (running) {
+                    System.out.println("\nMain menu:");
+                    System.out.println("1. Browse/search majors and minors");
+                    System.out.println("2. Search courses");
+                    System.out.println("3. Look up course prerequisites");
+                    System.out.println("4. Generate 4-year schedule");
+                    System.out.println("5. Manage completed courses");
+                    System.out.println("6. View major/minor progress");
+                    System.out.println("0. Exit");
 
-        try {
-            CourseCatalog catalog = new CourseCatalog(filename);
-            ProgramCatalog programs = new ProgramCatalog(catalog);
-            Search search = new Search(catalog.getCourses());
-            StudentProgress student = new StudentProgress();
-
-            // A missing prerequisites file should not stop the rest of the planner.
-            PrerequisiteGraph prerequisites;
-            try {
-                prerequisites = new PrerequisiteGraph("prerequisites.csv");
-            } catch (IOException exception) {
-                System.out.println("Could not load prerequisites.csv: " + exception.getMessage());
-                prerequisites = new PrerequisiteGraph();
-            }
-
-            System.out.println("5C Course Planner - Status Report 2 Prototype");
-            System.out.println("Loaded " + catalog.size() + " distinct course codes.");
-            System.out.println("Loaded prerequisite data for " + prerequisites.size() + " courses (Pomona CS so far).");
-            System.out.println("Source: Fall 2026 schedule, not a future course catalog.");
-            System.out.println("Math major tracks follow the supplied Pomona catalog.");
-            System.out.println("Other study themes are suggestions; requirements are display-only summaries.");
-            System.out.println("Generated schedules omit GE and curiosity courses and assume every-semester offerings.");
-            System.out.println("Progress tracking is available for listed foundation and track courses.");
-            System.out.println("Full degree requirements and time conflicts are not checked yet.");
-
-            Scanner keyboard = new Scanner(System.in);
-            boolean running = true;
-            while (running) {
-                System.out.println("\nMain menu:");
-                System.out.println("1. Browse/search majors and minors");
-                System.out.println("2. Search courses");
-                System.out.println("3. Look up course prerequisites");
-                System.out.println("4. Generate 4-year schedule");
-                System.out.println("5. Manage completed courses");
-                System.out.println("6. View major/minor progress");
-                System.out.println("0. Exit");
-
-                int choice = readChoice(keyboard, 6);
-                if (choice == 0) {
-                    running = false;
-                } else if (choice == 1) {
-                    showProgramMenu(keyboard, programs);
-                } else if (choice == 2) {
-                    showSearchMenu(keyboard, search);
-                } else if (choice == 3) {
-                    showPrerequisiteMenu(keyboard, search, prerequisites, student);
-                } else if (choice == 5) {
-                    showCompletedCoursesMenu(keyboard, catalog, student);
-                } else if (choice == 6) {
-                    showProgressMenu(keyboard, programs, student);
-                } else {
-                    showScheduleMenu(keyboard, programs, prerequisites, student);
+                    int choice = readChoice(keyboard, 6);
+                    if (choice == 0) {
+                        running = false;
+                    } else if (choice == 1) {
+                        showProgramMenu(keyboard, programs);
+                    } else if (choice == 2) {
+                        showSearchMenu(keyboard, search);
+                    } else if (choice == 3) {
+                        showPrerequisiteMenu(keyboard, search, prerequisites, student);
+                    } else if (choice == 5) {
+                        showCompletedCoursesMenu(keyboard, catalog, student);
+                    } else if (choice == 6) {
+                        showProgressMenu(keyboard, programs, student);
+                    } else {
+                        showScheduleMenu(keyboard, programs, prerequisites, student);
+                    }
                 }
-            }
-            System.out.println("Goodbye!");
-        } catch (IOException exception) {
-            System.out.println("Could not load the CSV: " + exception.getMessage());
-        } catch (IllegalArgumentException exception) {
-            System.out.println("Could not build the tracks: " + exception.getMessage());
-        }
+                System.out.println("Goodbye! Thank you for using 5C Course Planner!");
     }
 }
