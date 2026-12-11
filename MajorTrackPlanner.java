@@ -10,7 +10,8 @@ import java.util.Scanner;
  * @author Franklyn Forson (Search menu and 4-year schedule generator)
  * @author Ohemaa Premuh (Instructor search menu, completed course tracking and management,
  * completed foundation and track progress tracking for majors and minors, 
- * prerequisite eligibility checking and adding the options to menu)
+ * prerequisite eligibility checking and adding the options to menu, DFS prerequisite chain
+ * display, and integration of these features into the main menu)
  */
 public class MajorTrackPlanner {
 
