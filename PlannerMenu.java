@@ -754,6 +754,6 @@ private static void showProgressMenu(Scanner keyboard,
                         showScheduleMenu(keyboard, programs, prerequisites, student);
                     }
                 }
-                System.out.println("Goodbye!");
+                System.out.println("Goodbye! Thank you for using 5C Course Planner!");
     }
 }
