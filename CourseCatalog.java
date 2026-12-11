@@ -7,11 +7,13 @@ import java.util.HashMap;
 /**
  * Loads distinct courses from the supplied Fall 2026 schedule CSV.
  * One Course per course code; each CSV row becomes a CourseSection.
- * Uses an ArrayList and linear searches so it needs no HashMap or libraries.
- * The major-track planner still looks up CS courses by exact code via getCourse.
+ * Uses an ArrayList to store courses for iteration and a HashMap
+ * to retrieve courses by their exact course codes in O(1) average time.
+ * 
  *
  * @author Andrey Motchenko
  * @author Franklyn Forson (sections for all departments, getCourses)
+ * @author Ohemaa Premuh (implementing use of hashmap for O(1) find course runtime)
  */
 public class CourseCatalog {
     private ArrayList<Course> courses;
@@ -75,6 +77,7 @@ public class CourseCatalog {
                         course = new Course(code, title, department, college,
                                             comments, new ArrayList<String>());
                         courses.add(course);
+                        courseMap.put(code, course); //put the course in the hashmap
                     }
 
                     ArrayList<String> professors = new ArrayList<>();
@@ -94,19 +97,14 @@ public class CourseCatalog {
     }
 
     /**
-     * Finds a course by its exact CSV code using a linear search.
+     * Finds a course by its exact CSV code using a HashMap.
      * Spaces and college suffixes are part of the code and are preserved.
      *
      * @param code a code such as CSCI140 PO or CSCI181AGPO
      * @return the matching Course, or null if it is absent
      */
     private Course findCourse(String code) {
-        for (Course course : courses) {
-            if (course.getCourseCode().equals(code)) {
-                return course;
-            }
-        }
-        return null;
+        return courseMap.get(code);
     }
 
     /**
