@@ -382,17 +382,34 @@ public class PrerequisiteGraph
         ArrayList<ArrayList<String>> groups = getPrerequisiteGroups(course);
 
         if (!groups.isEmpty()) {
-            result.append(indent + "  Requires all of:\n");
+            // Only display "Requires all of" for multiple groups.
+            int groupDepth = depth + 1;
 
-            for (ArrayList<String> group : groups) {
+            if (groups.size() > 1) {
+                result.append(indent + "  Requires all of:\n");
+                groupDepth++;
+            }
+
+            String groupIndent = "  ".repeat(groupDepth);
+
+            for (int i = 0; i < groups.size(); i++) {
+
+                ArrayList<String> group = groups.get(i);
+
+                // Add a blank line between prerequisite groups.
+                if (i > 0) {
+                    result.append("\n");
+                }
 
                 if (group.size() == 1) {
-                    buildPrerequisiteChain(group.get(0), path, result, depth + 2);
+                    buildPrerequisiteChain(group.get(0), path,
+                            result, groupDepth);
                 } else {
-                    result.append(indent + "    Requires one of:\n");
+                    result.append(groupIndent + "Requires one of:\n");
 
                     for (String prerequisite : group) {
-                        buildPrerequisiteChain(prerequisite, path, result, depth + 3);
+                        buildPrerequisiteChain(prerequisite, path,
+                                result, groupDepth + 1);
                     }
                 }
             }
