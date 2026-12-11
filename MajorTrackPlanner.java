@@ -8,7 +8,8 @@ import java.util.Scanner;
  *
  * @author Andrey Motchenko
  * @author Franklyn Forson (Search menu and 4-year schedule generator)
- * @author Ohemaa Premuh (Instructor search menu, student completed course tracking and management menu)
+ * @author Ohemaa Premuh (Instructor search menu, completed course tracking and management,
+ * completed foundation and track progress tracking for majors and minors)
  */
 public class MajorTrackPlanner {
 
