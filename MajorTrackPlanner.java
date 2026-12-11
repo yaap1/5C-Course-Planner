@@ -59,11 +59,18 @@ public class MajorTrackPlanner {
                     if (choice != 0) {
                         // Menu choices start at 1; ArrayList indexes start at 0.
                         Course selected = matches.get(choice - 1);
+                        String code = selected.getCourseCode();
                         System.out.println("\n" + selected.getCourseCode() + " - " + selected.getCourseName());
                         System.out.println("\nPrerequisite chain:");
                         System.out.println(prerequisites.describePrerequisiteChain(selected.getCourseCode()));
 
-                        String code = selected.getCourseCode();
+                        String notes = prerequisites.getNotes(selected.getCourseCode());
+
+                        if (!notes.isEmpty()) {
+                            System.out.println("Catalog notes:");
+                            System.out.println(notes);
+                            System.out.println();
+                        }
 
                         // Check whether prerequisite information is available.
                         if (!prerequisites.isRecorded(code)) {
