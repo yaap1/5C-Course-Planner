@@ -96,9 +96,11 @@ public class MajorTrackPlanner {
      * @param keyboard the existing console-input Scanner
      * @param programs the loaded majors and minors
      * @param prerequisites the prerequisite graph (may be empty)
+     * @param student the student's progress tracker
+     * 
      */
     private static void showScheduleMenu(Scanner keyboard, ProgramCatalog programs,
-                                         PrerequisiteGraph prerequisites) {
+                    PrerequisiteGraph prerequisites, StudentProgress student) {
         boolean generating = true;
         while (generating) {
             System.out.println("\nGenerate 4-year schedule:");
@@ -127,7 +129,7 @@ public class MajorTrackPlanner {
                 if (matches.isEmpty()) {
                     System.out.println("No matching majors or minors found.");
                 } else {
-                    showScheduleProgramPicker(keyboard, matches, prerequisites);
+                    showScheduleProgramPicker(keyboard, matches, prerequisites, student);
                 }
             }
         }
@@ -137,7 +139,7 @@ public class MajorTrackPlanner {
      * Lists matching programs, asks for a track, and prints the generated plan.
      */
     private static void showScheduleProgramPicker(Scanner keyboard, ArrayList<Major> matches,
-                                                  PrerequisiteGraph prerequisites) {
+                                    PrerequisiteGraph prerequisites, StudentProgress student) {
         System.out.println("\nMatching programs:");
         for (int i = 0; i < matches.size(); i++) {
             System.out.println((i + 1) + ". " + matches.get(i).getDisplayName());
@@ -164,15 +166,18 @@ public class MajorTrackPlanner {
         program.selectTrack(trackChoice - 1);
         int trackIndex = program.getSelectedTrackIndex();
         ScheduleGenerator generator = new ScheduleGenerator(prerequisites);
-        ArrayList<ArrayList<Course>> plan = generator.generate(program, trackIndex, 4);
+        ArrayList<ArrayList<Course>> plan = generator.generate(program, trackIndex, 4, student);
 
         System.out.println("\n4-year schedule for " + program.getDisplayName()
                 + " / " + program.getTrackName(trackIndex));
         System.out.println("Assumptions and limits:");
         System.out.println("- Includes major/minor foundation + selected track courses only.");
+        System.out.println("- Previously completed courses are excluded from the schedule.");
+        System.out.println("- Recorded prerequisites must be completed or scheduled in earlier semesters.");
         System.out.println("- Does not include GE requirements or courses taken out of curiosity.");
         System.out.println("- Assumes Fall 2026 catalog courses are offered every semester.");
-        System.out.println("- Prerequisite coverage is incomplete outside the loaded graph.");
+        System.out.println("- Courses without recorded prerequisite data may still be scheduled.");
+        System.out.println("- Additional requirements in catalog notes are not checked.");
         System.out.println("- Track lists are suggestions/summaries, not an official degree checklist.");
         System.out.println("- Time conflicts are not checked; courses are spread across 8 semesters (max 4 major/minor courses each).");
         System.out.println("- Empty semesters/years mean no major/minor classes that term (room for GEs / electives).");
@@ -195,6 +200,7 @@ public class MajorTrackPlanner {
         ArrayList<Course> unplaced = generator.getLastUnplaced();
         if (!unplaced.isEmpty()) {
             System.out.println("\nCould not place:");
+            System.out.println("These courses may have unsatisfied prerequisites or insufficient scheduling space.");
             for (Course course : unplaced) {
                 System.out.println("  " + course.getCourseCode() + " - " + course.getCourseName());
             }
@@ -770,7 +776,7 @@ private static void showProgressMenu(Scanner keyboard,
                 } else if (choice == 6) {
                     showProgressMenu(keyboard, programs, student);
                 } else {
-                    showScheduleMenu(keyboard, programs, prerequisites);
+                    showScheduleMenu(keyboard, programs, prerequisites, student);
                 }
             }
             System.out.println("Goodbye!");
