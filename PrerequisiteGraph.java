@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.HashSet;
 
 /**
  * A directed graph of course prerequisites.
@@ -334,6 +335,61 @@ public class PrerequisiteGraph
     }
 
     /**
+     * Returns the direct and indirect prerequisites of a course
+     * using depth-first search.
+     *
+     * @param course the course code
+     * @return a description of the prerequisite chain
+     */
+    public String describePrerequisiteChain(String course) {
+        HashSet<String> path = new HashSet<>();
+        StringBuilder result = new StringBuilder();
+
+        buildPrerequisiteChain(course, path, result, 0);
+
+        return result.toString();
+    }
+
+    /**
+ * Recursively explores the direct and indirect prerequisites of a course.
+ *
+ * @param course the current course
+ * @param path courses on the current DFS path
+ * @param result the prerequisite chain being constructed
+ * @param depth the current depth of the traversal
+ */
+private void buildPrerequisiteChain(String course, HashSet<String> path,
+        StringBuilder result, int depth) {
+
+        String indent = "  ".repeat(depth);
+
+        // Prevent infinite recursion if there is a cycle.
+        if (path.contains(course)) {
+            result.append(indent + course + " (cycle detected)\n");
+            return;
+        }
+
+        // Add the current course to the path.
+        path.add(course);
+
+        // Display the current course and its direct prerequisites.
+        result.append(indent + describe(course) + "\n");
+
+        // Get all prerequisite groups.
+        ArrayList<ArrayList<String>> groups = getPrerequisiteGroups(course);
+
+        // Recursively explore each prerequisite.
+        for (ArrayList<String> group : groups) {
+            for (String prerequisite : group) {
+                buildPrerequisiteChain(prerequisite, path, result, depth + 1);
+            }
+        }
+
+        // Remove the course when backtracking.
+        path.remove(course);
+    }
+
+    /**
      * Builds a readable sentence for the menu, such as
      * "CSCI140 PO requires CSCI054 PO and CSCI062 PO."
      * Groups with several courses are shown as "(A or B)".
@@ -491,6 +547,22 @@ public class PrerequisiteGraph
 
         // Course with unknown prerequisites
         System.out.println(graph.meetsPrerequisites("FAKE999", student)); // false
+
+        // Test direct and indirect prerequisites.
+        graph.addEdge("TEST200", 1, "TEST050");
+
+        System.out.println("\nPrerequisite chain:");
+        System.out.println(graph.describePrerequisiteChain("TEST300"));
+
+        // Test cycle detection.
+        PrerequisiteGraph cycleGraph = new PrerequisiteGraph();
+
+        cycleGraph.addEdge("A", 1, "B");
+        cycleGraph.addEdge("B", 1, "C");
+        cycleGraph.addEdge("C", 1, "A");
+
+        System.out.println("\nCycle detection test:");
+        System.out.println(cycleGraph.describePrerequisiteChain("A"));
 
         // ---- Part 2: the data ----
         String filename = "prerequisites.csv";
