@@ -2,10 +2,13 @@ import java.util.ArrayList;
 
 /**
  * Builds an 8-semester plan from a major/minor foundation plus one track.
- * Orders courses using PrerequisiteGraph when data exists. Does not pack GEs
+ * Excludes completed courses and orders remaining courses using
+ * PrerequisiteGraph and StudentProgress. Does not pack GEs
  * or check section time conflicts.
  *
  * @author Franklyn Forson
+ * @author Ohemaa Premuh (Personalized schedule generation using completed
+ * courses, improved prerequisite checking)
  */
 public class ScheduleGenerator {
     private static final int SEMESTER_COUNT = 8;
@@ -56,11 +59,14 @@ public class ScheduleGenerator {
      * @param program the major or minor
      * @param trackIndex zero-based track index
      * @param maxPerSemester maximum major/minor courses in one semester
+     * @param student the student's completed course tracker
+     * 
      * @return exactly eight semester lists (some may be empty)
+     * 
      * @throws IllegalArgumentException if the track index or load is invalid
      */
     public ArrayList<ArrayList<Course>> generate(Major program, int trackIndex,
-                                                 int maxPerSemester) {
+                                                 int maxPerSemester, StudentProgress student) {
         if (maxPerSemester < 1) {
             throw new IllegalArgumentException("maxPerSemester must be at least 1.");
         }
@@ -70,12 +76,15 @@ public class ScheduleGenerator {
 
         lastUnplaced = new ArrayList<>();
         ArrayList<Course> remaining = collectPlanCourses(program, trackIndex);
-        ArrayList<String> planCodes = new ArrayList<>();
-        for (Course course : remaining) {
-            planCodes.add(course.getCourseCode());
+        // Remove courses the student has already completed.
+        for (int i = remaining.size() - 1; i >= 0; i--) {
+            if (student.hasCompletedCourse(remaining.get(i).getCourseCode())) {
+                remaining.remove(i);
+            }
         }
 
-        ArrayList<String> plannedCodes = new ArrayList<>();
+        // Include courses the student has already completed.
+        ArrayList<String> plannedCodes = new ArrayList<>(student.getCompletedCourses());
         ArrayList<ArrayList<Course>> semesters = new ArrayList<>();
         for (int i = 0; i < SEMESTER_COUNT; i++) {
             semesters.add(new ArrayList<Course>());
@@ -100,7 +109,7 @@ public class ScheduleGenerator {
                 placedSomething = false;
                 for (int i = 0; i < remaining.size(); i++) {
                     Course candidate = remaining.get(i);
-                    if (isReady(candidate, priorCodes, planCodes)) {
+                    if (isReady(candidate, priorCodes)) {
                         semester.add(candidate);
                         plannedCodes.add(candidate.getCourseCode());
                         remaining.remove(i);
@@ -137,18 +146,19 @@ public class ScheduleGenerator {
     }
 
     /**
-     * True when every AND-group of prerequisites is satisfied by planned
-     * courses, or only references courses outside this plan (assumed done).
+     * Returns true when every recorded prerequisite group is
+     * satisfied by completed courses or courses scheduled in
+     * earlier semesters.
+     * Courses without prerequisite data are allowed.
      */
-    private boolean isReady(Course course, ArrayList<String> plannedCodes,
-                            ArrayList<String> planCodes) {
+    private boolean isReady(Course course, ArrayList<String> plannedCodes) {
         ArrayList<ArrayList<String>> groups =
                 prerequisites.getPrerequisiteGroups(course.getCourseCode());
         if (groups.isEmpty()) {
             return true;
         }
         for (ArrayList<String> group : groups) {
-            if (!groupSatisfied(group, plannedCodes, planCodes)) {
+            if (!groupSatisfied(group, plannedCodes)) {
                 return false;
             }
         }
@@ -156,22 +166,17 @@ public class ScheduleGenerator {
     }
 
     /**
-     * A group is satisfied if any member is already planned, or if no member
-     * appears in the plan course set (external prerequisite).
+     * A prerequisite group is satisfied if at least one of its
+     * courses has been completed or scheduled in an earlier semester.
      */
     private boolean groupSatisfied(ArrayList<String> group,
-                                   ArrayList<String> plannedCodes,
-                                   ArrayList<String> planCodes) {
-        boolean anyInPlan = false;
+                                ArrayList<String> plannedCodes) {
         for (String prerequisite : group) {
             if (plannedCodes.contains(prerequisite)) {
                 return true;
             }
-            if (planCodes.contains(prerequisite)) {
-                anyInPlan = true;
-            }
         }
-        return !anyInPlan;
+        return false;
     }
 
     /**
@@ -195,8 +200,9 @@ public class ScheduleGenerator {
         major.addTrack("Track", "Test track", track);
 
         ScheduleGenerator generator = new ScheduleGenerator(graph);
+        StudentProgress student = new StudentProgress();
 
-        ArrayList<ArrayList<Course>> onePer = generator.generate(major, 0, 1);
+        ArrayList<ArrayList<Course>> onePer = generator.generate(major, 0, 1, student);
         System.out.println("max1 sem0 -> " + codes(onePer.get(0)) + " (expect [TESTA])");
         System.out.println("max1 sem1 -> " + codes(onePer.get(1)) + " (expect [TESTB])");
         System.out.println("max1 sem2 -> " + codes(onePer.get(2)) + " (expect [TESTC])");
@@ -205,12 +211,12 @@ public class ScheduleGenerator {
         System.out.println("label0 -> " + semesterLabel(0) + " (expect Year 1 Fall)");
         System.out.println("label7 -> " + semesterLabel(7) + " (expect Year 4 Spring)");
 
-        ArrayList<ArrayList<Course>> twoPer = generator.generate(major, 0, 2);
+        ArrayList<ArrayList<Course>> twoPer = generator.generate(major, 0, 2, student);
         System.out.println("max2 sem0 -> " + codes(twoPer.get(0)) + " (expect [TESTA])");
         System.out.println("max2 sem1 -> " + codes(twoPer.get(1)) + " (expect [TESTB])");
         System.out.println("max2 sem2 -> " + codes(twoPer.get(2)) + " (expect [TESTC])");
 
-        // External prereq only: should not block placement.
+        // Unsatisfied external prerequisite should block placement.
         PrerequisiteGraph external = new PrerequisiteGraph();
         external.addEdge("TESTD", 1, "OUTSIDE");
         Course d = new Course("TESTD", "Course D", "TEST", "PO", "", new ArrayList<String>());
@@ -222,17 +228,30 @@ public class ScheduleGenerator {
         // Track with no extra courses — foundation alone via empty track courses still needs a track.
         // Re-add D only on foundation; track empty list is allowed.
         ScheduleGenerator gen2 = new ScheduleGenerator(external);
-        ArrayList<ArrayList<Course>> extPlan = gen2.generate(externalMajor, 0, 4);
-        System.out.println("external prereq sem0 -> " + codes(extPlan.get(0)) + " (expect [TESTD])");
+        ArrayList<ArrayList<Course>> extPlan = gen2.generate(externalMajor, 0, 4, student);
+        System.out.println("external prereq sem0 -> " + codes(extPlan.get(0)) + " (expect [])");
+        System.out.println("external prereq unplaced -> " + gen2.getLastUnplaced().size() + " (expect 1)");
+
+        // Test scheduling with a completed foundation course.
+        student.addCompletedCourse("TESTA");
+
+        ArrayList<ArrayList<Course>> personalized =
+                generator.generate(major, 0, 4, student);
+
+        System.out.println("personalized sem0 -> " + codes(personalized.get(0)) + " (expect [TESTB])");
+
+        System.out.println("personalized sem1 -> " + codes(personalized.get(1)) + " (expect [TESTC])");
+
+        System.out.println("personalized unplaced -> " + generator.getLastUnplaced().size() + " (expect 0)");
 
         try {
-            generator.generate(major, 0, 0);
+            generator.generate(major, 0, 0, student);
             System.out.println("max0 threw -> false (expect true)");
         } catch (IllegalArgumentException exception) {
             System.out.println("max0 threw -> true (expect true)");
         }
         try {
-            generator.generate(major, -1, 4);
+            generator.generate(major, -1, 4, student);
             System.out.println("bad track threw -> false (expect true)");
         } catch (IllegalArgumentException exception) {
             System.out.println("bad track threw -> true (expect true)");
