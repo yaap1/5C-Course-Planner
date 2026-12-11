@@ -18,6 +18,7 @@ import java.util.Scanner;
  * vertex number. Each Vertex keeps its own code, outgoing edges and notes together.
  *
  * @author Jack
+ * @author Ohemaa Yaa Premuh (meetsPrerequisites method)
  */
 public class PrerequisiteGraph
 {
@@ -300,6 +301,38 @@ public class PrerequisiteGraph
     }
 
     /**
+     * Checks whether a student meets all recorded course prerequisites.
+     *
+     * @param course the course code
+     * @param student the student's progress tracker
+     * @return true if prerequisite data exists and all groups are satisfied
+     */
+    public boolean meetsPrerequisites(String course, StudentProgress student) {
+        if (!isRecorded(course)) {
+            return false;
+        }
+
+        ArrayList<ArrayList<String>> groups = getPrerequisiteGroups(course);
+
+        for (ArrayList<String> group : groups) {
+            boolean satisfied = false;
+
+            for (String prerequisite : group) {
+                if (student.hasCompletedCourse(prerequisite)) {
+                    satisfied = true;
+                    break;
+                }
+            }
+
+            if (!satisfied) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Builds a readable sentence for the menu, such as
      * "CSCI140 PO requires CSCI054 PO and CSCI062 PO."
      * Groups with several courses are shown as "(A or B)".
@@ -434,7 +467,31 @@ public class PrerequisiteGraph
         System.out.println("TEST200 recorded -> " + graph.isRecorded("TEST200")
                 + " (expect false: it only appears as a prerequisite)");
 
-        // ---- Part 2: the real data ----
+        StudentProgress student = new StudentProgress();
+
+        // No completed courses
+        System.out.println(graph.meetsPrerequisites("TEST300", student)); // false
+
+        // Complete one prerequisite from the first group
+        student.addCompletedCourse("TEST100");
+        System.out.println(graph.meetsPrerequisites("TEST300", student)); // false
+
+        // Satisfy both groups
+        student.addCompletedCourse("TEST200");
+        System.out.println(graph.meetsPrerequisites("TEST300", student)); // true
+
+        // Test the alternative prerequisite
+        student.removeCompletedCourse("TEST100");
+        student.addCompletedCourse("TEST101");
+        System.out.println(graph.meetsPrerequisites("TEST300", student)); // true
+
+        // Course with no prerequisites
+        System.out.println(graph.meetsPrerequisites("TEST050", student)); // true
+
+        // Course with unknown prerequisites
+        System.out.println(graph.meetsPrerequisites("FAKE999", student)); // false
+
+        // ---- Part 2: the data ----
         String filename = "prerequisites.csv";
         if (args.length > 0)
         {

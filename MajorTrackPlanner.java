@@ -8,7 +8,8 @@ import java.util.Scanner;
  *
  * @author Andrey Motchenko
  * @author Franklyn Forson (Search menu and 4-year schedule generator)
- * @author Ohemaa Premuh (Instructor search menu, student completed course tracking and management menu)
+ * @author Ohemaa Premuh (Instructor search menu, completed course tracking and management,
+ * completed foundation and track progress tracking for majors and minors)
  */
 public class MajorTrackPlanner {
 
@@ -19,9 +20,12 @@ public class MajorTrackPlanner {
      * @param keyboard the existing console-input Scanner
      * @param search the Search object built from the shared catalog
      * @param prerequisites the graph loaded from prerequisites.csv
+     * @param student the student's progress tracker
+     * 
      */
     private static void showPrerequisiteMenu(Scanner keyboard, Search search,
-                                             PrerequisiteGraph prerequisites) {
+                                    PrerequisiteGraph prerequisites, StudentProgress student) {
+    
         boolean looking = true;
         while (looking) {
             System.out.print("\nEnter a course code or title (e.g. 140 or algorithms), or press Enter to go back: ");
@@ -56,6 +60,19 @@ public class MajorTrackPlanner {
                         Course selected = matches.get(choice - 1);
                         System.out.println("\n" + selected.getCourseCode() + " - " + selected.getCourseName());
                         System.out.println(prerequisites.describe(selected.getCourseCode()));
+
+                        String code = selected.getCourseCode();
+
+                        // Check whether prerequisite information is available.
+                        if (!prerequisites.isRecorded(code)) {
+                            System.out.println("Eligibility: Unknown (no prerequisite data).");
+                        } else if (prerequisites.meetsPrerequisites(code, student)) {
+                            System.out.println("Eligibility: Recorded course prerequisites satisfied.");
+                        } else {
+                            System.out.println("Eligibility: Recorded course prerequisites not satisfied.");
+                        }
+
+                        System.out.println("Check catalog notes for additional requirements.");
                     }
                 }
             }
@@ -737,7 +754,7 @@ private static void showProgressMenu(Scanner keyboard,
                 } else if (choice == 2) {
                     showSearchMenu(keyboard, search);
                 } else if (choice == 3) {
-                    showPrerequisiteMenu(keyboard, search, prerequisites);
+                    showPrerequisiteMenu(keyboard, search, prerequisites, student);
                 } else if (choice == 5) {
                     showCompletedCoursesMenu(keyboard, catalog, student);
                 } else if (choice == 6) {
