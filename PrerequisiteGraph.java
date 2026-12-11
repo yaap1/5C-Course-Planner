@@ -18,7 +18,8 @@ import java.util.Scanner;
  * vertex number. Each Vertex keeps its own code, outgoing edges and notes together.
  *
  * @author Jack
- * @author Ohemaa Yaa Premuh (meetsPrerequisites method)
+ * @author Ohemaa Yaa Premuh (Prerequisite eligibility checking
+ * (meets prerequisite method) and testing)
  */
 public class PrerequisiteGraph
 {
