@@ -625,7 +625,7 @@ private static void showProgressMenu(Scanner keyboard,
                 System.out.println("  [Completed] " + code + " - " + course.getCourseName());
                 completed++;
             } else {
-                System.out.println("  [Remaining] " + code + " - " + course.getCourseName());
+                System.out.println("  [Not Completed] " + code + " - " + course.getCourseName());
             }
         }
 
@@ -640,6 +640,45 @@ private static void showProgressMenu(Scanner keyboard,
 
         System.out.println("\nCompleted: " + completed + "/" + total);
         System.out.printf("Foundation course progress: %.2f%%\n", percentage);
+
+        int trackIndex = program.getSelectedTrackIndex();
+
+        if (trackIndex == -1) { //no track has been selected
+            System.out.println("\nNo track selected yet.");
+            System.out.println("Select a track through the browse programs menu.");
+            return;
+        }
+
+        ArrayList<Course> trackCourses = program.getTrackCourses(trackIndex);
+
+        System.out.println("\nSelected track: " + program.getTrackName(trackIndex));
+
+        int trackCompleted = 0;
+
+        for (Course course : trackCourses) {
+            String code = course.getCourseCode();
+
+            if (student.hasCompletedCourse(code)) {
+                System.out.println("  [Completed] " + code + " - " + course.getCourseName());
+                trackCompleted++;
+            } else {
+                System.out.println("  [Not completed] " + code + " - " + course.getCourseName());
+            }
+        }
+
+        int trackTotal = trackCourses.size();
+
+        if (trackTotal == 0) {
+            System.out.println("No courses listed for this track.");
+            return;
+        }
+
+        double trackPercentage = (double) trackCompleted / trackTotal * 100;
+
+        System.out.println("\nTrack courses completed: " + trackCompleted + "/" + trackTotal);
+        System.out.printf("Track course progress: %.2f%%\n", trackPercentage);
+
+        System.out.println("Progress reflects listed courses, not all official degree requirements.");
     }
 
        /**
@@ -675,7 +714,8 @@ private static void showProgressMenu(Scanner keyboard,
             System.out.println("Math major tracks follow the supplied Pomona catalog.");
             System.out.println("Other study themes are suggestions; requirements are display-only summaries.");
             System.out.println("Generated schedules omit GE and curiosity courses and assume every-semester offerings.");
-            System.out.println("Progress and time conflicts are not checked yet.");
+            System.out.println("Progress tracking is available for listed foundation and track courses.");
+            System.out.println("Full degree requirements and time conflicts are not checked yet.");
 
             Scanner keyboard = new Scanner(System.in);
             boolean running = true;
