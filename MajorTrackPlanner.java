@@ -60,7 +60,8 @@ public class MajorTrackPlanner {
                         // Menu choices start at 1; ArrayList indexes start at 0.
                         Course selected = matches.get(choice - 1);
                         System.out.println("\n" + selected.getCourseCode() + " - " + selected.getCourseName());
-                        System.out.println(prerequisites.describe(selected.getCourseCode()));
+                        System.out.println("\nPrerequisite chain:");
+                        System.out.println(prerequisites.describePrerequisiteChain(selected.getCourseCode()));
 
                         String code = selected.getCourseCode();
 

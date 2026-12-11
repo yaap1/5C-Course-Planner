@@ -365,7 +365,10 @@ private void buildPrerequisiteChain(String course, HashSet<String> path,
 
         // Prevent infinite recursion if there is a cycle.
         if (path.contains(course)) {
-            result.append(indent + course + " (cycle detected)\n");
+            String description = describe(course);
+            description = description.replace("\n", "\n" + indent);
+
+            result.append(indent + description + "\n");
             return;
         }
 
