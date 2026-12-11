@@ -538,6 +538,110 @@ public class MajorTrackPlanner {
         }
     }
 
+    /**
+ * Allows the student to select a major or minor to view their progress.
+ *
+ * @param keyboard the scanner used to read user input
+ * @param programs the catalog of majors and minors
+ * @param student the student's progress tracker
+ */
+private static void showProgressMenu(Scanner keyboard,
+        ProgramCatalog programs, StudentProgress student) {
+
+        while (true) {
+            System.out.println("\nView major/minor progress:");
+            System.out.println("1. Majors");
+            System.out.println("2. Minors");
+            System.out.println("3. Both");
+            System.out.println("0. Back to main menu");
+
+            int choice = readChoice(keyboard, 3);
+
+            if (choice == 0) {
+                return;
+            }
+
+            String type = "All";
+
+            if (choice == 1) {
+                type = "Major";
+            } else if (choice == 2) {
+                type = "Minor";
+            }
+
+            System.out.print("Enter subject name (CS, math, econ), or press Enter for all: ");
+
+            if (!keyboard.hasNextLine()) {
+                return;
+            }
+
+            String query = keyboard.nextLine();
+            ArrayList<Major> matches = programs.searchPrograms(query, type);
+
+            if (matches.isEmpty()) {
+                System.out.println("No matching majors or minors found.");
+                continue;
+            }
+
+            System.out.println("\nMatching programs:");
+
+            for (int i = 0; i < matches.size(); i++) {
+                System.out.println((i + 1) + ". " 
+                        + matches.get(i).getDisplayName());
+            }
+
+            System.out.println("0. Back to program search");
+
+            int programChoice = readChoice(keyboard, matches.size());
+
+            if (programChoice == 0) {
+                continue;
+            }
+
+            Major selectedProgram = matches.get(programChoice - 1);
+
+            displayProgress(selectedProgram, student);
+        }
+    }
+
+    /**
+     * Displays the student's progress toward a program's foundation courses.
+     *
+     * @param program the selected major or minor
+     * @param student the student's progress tracker
+     */
+    private static void displayProgress(Major program, StudentProgress student) {
+        ArrayList<Course> foundationCourses = program.getFoundationCourses();
+
+        int completed = 0;
+
+        System.out.println("\nProgress for " + program.getDisplayName());
+        System.out.println("\nFoundation courses:");
+
+        for (Course course : foundationCourses) {
+            String code = course.getCourseCode();
+
+            if (student.hasCompletedCourse(code)) {
+                System.out.println("  [Completed] " + code + " - " + course.getCourseName());
+                completed++;
+            } else {
+                System.out.println("  [Remaining] " + code + " - " + course.getCourseName());
+            }
+        }
+
+        int total = foundationCourses.size();
+
+        if (total == 0) {
+            System.out.println("No foundation courses listed.");
+            return;
+        }
+
+        double percentage = (double) completed / total * 100;
+
+        System.out.println("\nCompleted: " + completed + "/" + total);
+        System.out.printf("Foundation course progress: %.2f%%\n", percentage);
+    }
+
        /**
      * Loads the CSV and runs the major, search, and track menus until the user exits.
      *
@@ -596,6 +700,8 @@ public class MajorTrackPlanner {
                     showPrerequisiteMenu(keyboard, search, prerequisites);
                 } else if (choice == 5) {
                     showCompletedCoursesMenu(keyboard, catalog, student);
+                } else if (choice == 6) {
+                    showProgressMenu(keyboard, programs, student);
                 } else {
                     showScheduleMenu(keyboard, programs, prerequisites);
                 }
