@@ -490,6 +490,7 @@ public class MajorTrackPlanner {
             CourseCatalog catalog = new CourseCatalog(filename);
             ProgramCatalog programs = new ProgramCatalog(catalog);
             Search search = new Search(catalog.getCourses());
+            StudentProgress student = new StudentProgress();
 
             // A missing prerequisites file should not stop the rest of the planner.
             PrerequisiteGraph prerequisites;
@@ -517,9 +518,10 @@ public class MajorTrackPlanner {
                 System.out.println("2. Search courses");
                 System.out.println("3. Look up course prerequisites");
                 System.out.println("4. Generate 4-year schedule");
+                System.out.println("5. Manage completed courses");
                 System.out.println("0. Exit");
 
-                int choice = readChoice(keyboard, 4);
+                int choice = readChoice(keyboard, 5);
                 if (choice == 0) {
                     running = false;
                 } else if (choice == 1) {
@@ -528,6 +530,8 @@ public class MajorTrackPlanner {
                     showSearchMenu(keyboard, search);
                 } else if (choice == 3) {
                     showPrerequisiteMenu(keyboard, search, prerequisites);
+                } else if (choice == 5) {
+                    showCompletedCoursesMenu(keyboard, catalog, student);
                 } else {
                     showScheduleMenu(keyboard, programs, prerequisites);
                 }
