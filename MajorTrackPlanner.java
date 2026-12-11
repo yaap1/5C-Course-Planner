@@ -8,6 +8,7 @@ import java.util.Scanner;
  *
  * @author Andrey Motchenko
  * @author Franklyn Forson (Search menu and 4-year schedule generator)
+ * @author Ohemaa Premuh (Instructor search menu, student completed course tracking and management menu)
  */
 public class MajorTrackPlanner {
 
@@ -475,6 +476,211 @@ public class MajorTrackPlanner {
         }
     }
 
+    /**
+     * Displays the menu for managing a student's completed courses.
+     *
+     * @param keyboard the scanner used to read user input
+     * @param catalog the catalog of available courses
+     * @param student the student's progress tracker
+     */
+    private static void showCompletedCoursesMenu(Scanner keyboard,
+            CourseCatalog catalog, StudentProgress student) {
+
+        while (true) {
+            System.out.println("\nManage completed courses:");
+            System.out.println("1. Add a completed course");
+            System.out.println("2. Remove a completed course");
+            System.out.println("3. View completed courses");
+            System.out.println("0. Back to main menu");
+
+            int choice = readChoice(keyboard, 3);
+
+            if (choice == 0) {
+                return;
+            } else if (choice == 1) {
+                System.out.print("Enter the course code: ");
+                String code = keyboard.nextLine().trim().toUpperCase();
+
+                try {
+                    Course course = catalog.getCourse(code);
+
+                    if (student.addCompletedCourse(course.getCourseCode())) {
+                        System.out.println("Course marked as completed.");
+                    } else {
+                        System.out.println("You have already completed this course.");
+                    }
+                } catch (IllegalArgumentException exception) {
+                    System.out.println("Course not found in the catalog.");
+                }
+            } else if (choice == 2) {
+                System.out.print("Enter the course code to remove: ");
+                String code = keyboard.nextLine().trim().toUpperCase();
+
+                if (student.removeCompletedCourse(code)) {
+                    System.out.println("Course removed from completed courses.");
+                } else {
+                    System.out.println("Course is not in your completed courses.");
+                }
+            } else if (choice == 3) {
+                if (student.getCompletedCourses().isEmpty()) {
+                    System.out.println("No completed courses yet.");
+                } else {
+                    System.out.println("\nCompleted courses:");
+
+                    for (String code : student.getCompletedCourses()) {
+                        Course course = catalog.getCourse(code);
+                        System.out.println("  " + code + " - " + course.getCourseName());
+                    }
+
+                    System.out.println("Total completed courses: " + student.getCompletedCourses().size());
+                }
+            }
+        }
+    }
+
+    /**
+ * Allows the student to select a major or minor to view their progress.
+ *
+ * @param keyboard the scanner used to read user input
+ * @param programs the catalog of majors and minors
+ * @param student the student's progress tracker
+ */
+private static void showProgressMenu(Scanner keyboard,
+        ProgramCatalog programs, StudentProgress student) {
+
+        while (true) {
+            System.out.println("\nView major/minor progress:");
+            System.out.println("1. Majors");
+            System.out.println("2. Minors");
+            System.out.println("3. Both");
+            System.out.println("0. Back to main menu");
+
+            int choice = readChoice(keyboard, 3);
+
+            if (choice == 0) {
+                return;
+            }
+
+            String type = "All";
+
+            if (choice == 1) {
+                type = "Major";
+            } else if (choice == 2) {
+                type = "Minor";
+            }
+
+            System.out.print("Enter subject name (CS, math, econ), or press Enter for all: ");
+
+            if (!keyboard.hasNextLine()) {
+                return;
+            }
+
+            String query = keyboard.nextLine();
+            ArrayList<Major> matches = programs.searchPrograms(query, type);
+
+            if (matches.isEmpty()) {
+                System.out.println("No matching majors or minors found.");
+                continue;
+            }
+
+            System.out.println("\nMatching programs:");
+
+            for (int i = 0; i < matches.size(); i++) {
+                System.out.println((i + 1) + ". " 
+                        + matches.get(i).getDisplayName());
+            }
+
+            System.out.println("0. Back to program search");
+
+            int programChoice = readChoice(keyboard, matches.size());
+
+            if (programChoice == 0) {
+                continue;
+            }
+
+            Major selectedProgram = matches.get(programChoice - 1);
+
+            displayProgress(selectedProgram, student);
+        }
+    }
+
+    /**
+     * Displays the student's progress toward a program's foundation courses.
+     *
+     * @param program the selected major or minor
+     * @param student the student's progress tracker
+     */
+    private static void displayProgress(Major program, StudentProgress student) {
+        ArrayList<Course> foundationCourses = program.getFoundationCourses();
+
+        int completed = 0;
+
+        System.out.println("\nProgress for " + program.getDisplayName());
+        System.out.println("\nFoundation courses:");
+
+        for (Course course : foundationCourses) {
+            String code = course.getCourseCode();
+
+            if (student.hasCompletedCourse(code)) {
+                System.out.println("  [Completed] " + code + " - " + course.getCourseName());
+                completed++;
+            } else {
+                System.out.println("  [Not Completed] " + code + " - " + course.getCourseName());
+            }
+        }
+
+        int total = foundationCourses.size();
+
+        if (total == 0) {
+            System.out.println("No foundation courses listed.");
+            return;
+        }
+
+        double percentage = (double) completed / total * 100;
+
+        System.out.println("\nCompleted: " + completed + "/" + total);
+        System.out.printf("Foundation course progress: %.2f%%\n", percentage);
+
+        int trackIndex = program.getSelectedTrackIndex();
+
+        if (trackIndex == -1) { //no track has been selected
+            System.out.println("\nNo track selected yet.");
+            System.out.println("Select a track through the browse programs menu.");
+            return;
+        }
+
+        ArrayList<Course> trackCourses = program.getTrackCourses(trackIndex);
+
+        System.out.println("\nSelected track: " + program.getTrackName(trackIndex));
+
+        int trackCompleted = 0;
+
+        for (Course course : trackCourses) {
+            String code = course.getCourseCode();
+
+            if (student.hasCompletedCourse(code)) {
+                System.out.println("  [Completed] " + code + " - " + course.getCourseName());
+                trackCompleted++;
+            } else {
+                System.out.println("  [Not completed] " + code + " - " + course.getCourseName());
+            }
+        }
+
+        int trackTotal = trackCourses.size();
+
+        if (trackTotal == 0) {
+            System.out.println("No courses listed for this track.");
+            return;
+        }
+
+        double trackPercentage = (double) trackCompleted / trackTotal * 100;
+
+        System.out.println("\nTrack courses completed: " + trackCompleted + "/" + trackTotal);
+        System.out.printf("Track course progress: %.2f%%\n", trackPercentage);
+
+        System.out.println("Progress reflects listed courses, not all official degree requirements.");
+    }
+
        /**
      * Loads the CSV and runs the major, search, and track menus until the user exits.
      *
@@ -490,6 +696,7 @@ public class MajorTrackPlanner {
             CourseCatalog catalog = new CourseCatalog(filename);
             ProgramCatalog programs = new ProgramCatalog(catalog);
             Search search = new Search(catalog.getCourses());
+            StudentProgress student = new StudentProgress();
 
             // A missing prerequisites file should not stop the rest of the planner.
             PrerequisiteGraph prerequisites;
@@ -507,7 +714,8 @@ public class MajorTrackPlanner {
             System.out.println("Math major tracks follow the supplied Pomona catalog.");
             System.out.println("Other study themes are suggestions; requirements are display-only summaries.");
             System.out.println("Generated schedules omit GE and curiosity courses and assume every-semester offerings.");
-            System.out.println("Progress and time conflicts are not checked yet.");
+            System.out.println("Progress tracking is available for listed foundation and track courses.");
+            System.out.println("Full degree requirements and time conflicts are not checked yet.");
 
             Scanner keyboard = new Scanner(System.in);
             boolean running = true;
@@ -517,9 +725,11 @@ public class MajorTrackPlanner {
                 System.out.println("2. Search courses");
                 System.out.println("3. Look up course prerequisites");
                 System.out.println("4. Generate 4-year schedule");
+                System.out.println("5. Manage completed courses");
+                System.out.println("6. View major/minor progress");
                 System.out.println("0. Exit");
 
-                int choice = readChoice(keyboard, 4);
+                int choice = readChoice(keyboard, 6);
                 if (choice == 0) {
                     running = false;
                 } else if (choice == 1) {
@@ -528,6 +738,10 @@ public class MajorTrackPlanner {
                     showSearchMenu(keyboard, search);
                 } else if (choice == 3) {
                     showPrerequisiteMenu(keyboard, search, prerequisites);
+                } else if (choice == 5) {
+                    showCompletedCoursesMenu(keyboard, catalog, student);
+                } else if (choice == 6) {
+                    showProgressMenu(keyboard, programs, student);
                 } else {
                     showScheduleMenu(keyboard, programs, prerequisites);
                 }
