@@ -351,44 +351,53 @@ public class PrerequisiteGraph
     }
 
     /**
- * Recursively explores the direct and indirect prerequisites of a course.
- *
- * @param course the current course
- * @param path courses on the current DFS path
- * @param result the prerequisite chain being constructed
- * @param depth the current depth of the traversal
- */
-private void buildPrerequisiteChain(String course, HashSet<String> path,
-        StringBuilder result, int depth) {
+     * Recursively displays the prerequisite chain of a course.
+     *
+     * @param course the current course
+     * @param path courses on the current DFS path
+     * @param result the prerequisite chain being constructed
+     * @param depth the current depth of the traversal
+     */
+    private void buildPrerequisiteChain(String course, HashSet<String> path,
+            StringBuilder result, int depth) {
 
         String indent = "  ".repeat(depth);
 
-        // Prevent infinite recursion if there is a cycle.
+        // Prevent infinite recursion.
         if (path.contains(course)) {
-            String description = describe(course);
-            description = description.replace("\n", "\n" + indent);
-
-            result.append(indent + description + "\n");
+            result.append(indent + course + " (cycle detected)\n");
             return;
         }
 
-        // Add the current course to the path.
+        result.append(indent + course + "\n");
+
+        // Check whether prerequisite data exists.
+        if (!isRecorded(course)) {
+            result.append(indent + "  (Prerequisite data unavailable)\n");
+            return;
+        }
+
         path.add(course);
 
-        // Display the current course and its direct prerequisites.
-        result.append(indent + describe(course) + "\n");
-
-        // Get all prerequisite groups.
         ArrayList<ArrayList<String>> groups = getPrerequisiteGroups(course);
 
-        // Recursively explore each prerequisite.
-        for (ArrayList<String> group : groups) {
-            for (String prerequisite : group) {
-                buildPrerequisiteChain(prerequisite, path, result, depth + 1);
+        if (!groups.isEmpty()) {
+            result.append(indent + "  Requires all of:\n");
+
+            for (ArrayList<String> group : groups) {
+
+                if (group.size() == 1) {
+                    buildPrerequisiteChain(group.get(0), path, result, depth + 2);
+                } else {
+                    result.append(indent + "    Requires one of:\n");
+
+                    for (String prerequisite : group) {
+                        buildPrerequisiteChain(prerequisite, path, result, depth + 3);
+                    }
+                }
             }
         }
 
-        // Remove the course when backtracking.
         path.remove(course);
     }
 
