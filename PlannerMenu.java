@@ -29,12 +29,12 @@ public class PlannerMenu {
     
         boolean looking = true;
         while (looking) {
-            System.out.print("\nEnter a course code or title (e.g. 140 or algorithms), or press Enter to go back: ");
+            System.out.print("\nEnter a course code or title (e.g. 140 or algorithms), or 0 to go back: ");
             if (!keyboard.hasNextLine()) {
                 return;
             }
             String query = keyboard.nextLine().trim();
-            if (query.isEmpty()) {
+            if (query.equals("0") || query.isEmpty()) {
                 looking = false;
             } else {
                 // Code matches first, then title matches that were not already found.
@@ -308,7 +308,13 @@ public class PlannerMenu {
             if (choice == 0) {
                 searching = false;
             } else {
-                System.out.print("Enter search text: ");
+                if (choice == 3) {
+                    System.out.print("Enter a department code (e.g. CSCI, MATH, ECON): ");
+                } else if (choice == 4) {
+                    System.out.print("Enter a last name, a first name, or \"Last, First\" (e.g. Smith, Jane): ");
+                } else {
+                    System.out.print("Enter search text: ");
+                }
                 if (!keyboard.hasNextLine()) {
                     searching = false;
                     continue;
@@ -457,12 +463,12 @@ public class PlannerMenu {
                     System.out.println("\nTrack requirements (catalog summary):");
                     printRequirements(requirements);
                 }
-                System.out.println("\nShared course examples found in CSV:");
+                System.out.println("\nCore courses (shared by every track):");
                 printCourses(major.getFoundationCourses());
-                System.out.println("\nRelated course options found in CSV (not a complete plan):");
+                System.out.println("\nTrack-specific courses (not a complete plan):");
                 printCourses(major.getTrackCourses(selected));
-                System.out.println("[not in CSV] means the exact code is absent from the supplied file.");
-                System.out.println("No substitutions, prerequisite checks, or degree-completion checks are made.");
+                System.out.println("[not in CSV] means the course isn't offered in Fall 2026.");
+                System.out.println("Use option 3 to see a course's prerequisies, or option 4 to generate a schedule.");
             }
         }
     }
