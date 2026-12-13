@@ -54,3 +54,38 @@ CSCI188 PO,2,CSCI062 PO,,
 CSCI190 PO,1,CSCI188 PO,"Also requires: senior standing, at least two of CSCI101 PO / CSCI105 PO / CSCI140 PO, and one more upper-division CS course.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
 CSCI191 PO,,,"No course prerequisites listed. Taken both semesters of senior year.",Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
 CSCI192 PO,1,CSCI190 PO,,Pomona College Catalog (catalog.pomona.edu) checked 2026-12-04
+CSCI120 HM,1,CSCI070 HM,"Junior or senior standing required. Catalog says ""CSCI070 HM or equivalent""; CSCI062 PO is listed as that equivalent.",Fall 2026 HMC course description (via Hyperschedule) checked 2026-12-13
+CSCI120 HM,1,CSCI062 PO,,
+CSCI123 HM,1,CSCI070 HM,"CSCI062 PO listed as an assumed equivalent of CSCI070 HM; confirm with HMC.",Fall 2026 HMC course description (via Hyperschedule) checked 2026-12-13
+CSCI123 HM,1,CSCI062 PO,,
+CSCI131 HM,1,CSCI070 HM,"Assumed Pomona equivalents: CSCI062 PO for CSCI070 HM, and CSCI101 PO for CSCI081 HM (Pomona lets only one of CSCI101 PO / CSCI081 HM count for credit).",Fall 2026 HMC course description (via Hyperschedule) checked 2026-12-13
+CSCI131 HM,1,CSCI062 PO,,
+CSCI131 HM,2,CSCI081 HM,,
+CSCI131 HM,2,CSCI101 PO,,
+CSCI133 HM,1,CSCI070 HM,"CSCI081 HM recommended, not required. CSCI062 PO listed as an assumed equivalent of CSCI070 HM.",Fall 2026 HMC course description (via Hyperschedule) checked 2026-12-13
+CSCI133 HM,1,CSCI062 PO,,
+CSCI152 HM,1,CSCI070 HM,"MATH151 also counts in its HM/CM/PZ/SC listings. Assumed Pomona equivalents: CSCI062 PO for CSCI070 HM, MATH060 PO for MATH073 HM.",Fall 2026 HMC course description (via Hyperschedule) checked 2026-12-13
+CSCI152 HM,1,CSCI062 PO,,
+CSCI152 HM,2,MATH073 HM,,
+CSCI152 HM,2,MATH060 PO,,
+CSCI152 HM,3,MATH151 PO,,
+CSCI159 HM,1,CSCI070 HM,"CSCI062 PO listed as an assumed equivalent. An older HMC listing (2025-26) also required CSCI081 HM and a math/statistics course.",Fall 2026 HMC course description (via Hyperschedule) checked 2026-12-13
+CSCI159 HM,1,CSCI062 PO,,
+CSCI181ACHM,1,CSCI070 HM,"CSCI062 PO listed as an assumed equivalent of CSCI070 HM.",Fall 2026 HMC course description (via Hyperschedule) checked 2026-12-13
+CSCI181ACHM,1,CSCI062 PO,,
+CSCI181AFHM,1,CSCI070 HM,"CSCI062 PO listed as an assumed equivalent of CSCI070 HM.",Fall 2026 HMC course description (via Hyperschedule) checked 2026-12-13
+CSCI181AFHM,1,CSCI062 PO,,
+CSCI036 CM,1,CSCI005 HM,"Catalog asks for an introductory programming course ""such as CSCI 005 HM or CSCI 040 CM"". Not open to students who completed CSCI036 PZ, ECON122 CM or ECON160 CM.",CMC Catalog 2026-27 (catalog.claremontmckenna.edu) checked 2026-12-13
+CSCI036 CM,1,CSCI040 CM,,
+CSCI036 CM,1,CSCI051 PO,,
+CSCI036 CM,1,CSCI051A PO,,
+CSCI036 CM,1,CSCI051P PO,,
+CSCI143 CM,1,CSCI036 CM,"Non-CMC students need permission. Assumed Pomona equivalents: CSCI062 PO for CSCI046 CM, CSCI054 PO for CSCI055 CM.",CMC Catalog 2026-27 (catalog.claremontmckenna.edu) checked 2026-12-13
+CSCI143 CM,2,CSCI046 CM,,
+CSCI143 CM,2,CSCI062 PO,,
+CSCI143 CM,3,CSCI055 CM,,
+CSCI143 CM,3,CSCI054 PO,,
+CSCI145 CM,1,MATH060 CM,"Non-CMC students need permission. Group 2 can also be a proof-based math course above 100, or the whole requirement can be waived with instructor consent. Cross-listed as MATH166 CM. Assumed Pomona equivalents: MATH060 PO, CSCI062 PO.",CMC Catalog 2026-27 (catalog.claremontmckenna.edu) checked 2026-12-13
+CSCI145 CM,1,MATH060 PO,,
+CSCI145 CM,2,CSCI062 CM,,
+CSCI145 CM,2,CSCI062 PO,,
