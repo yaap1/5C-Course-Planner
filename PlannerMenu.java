@@ -530,7 +530,7 @@ public class PlannerMenu {
             CourseCatalog catalog, StudentProgress student) {
 
         while (true) {
-            System.out.println("\nManage completed courses:");
+            System.out.println("\nAdd/remove courses for your progress:");
             System.out.println("1. Add a completed course");
             System.out.println("2. Remove a completed course");
             System.out.println("3. View completed courses");
@@ -541,7 +541,7 @@ public class PlannerMenu {
             if (choice == 0) {
                 return;
             } else if (choice == 1) {
-                System.out.print("Enter the course code: ");
+                System.out.print("Enter the course code ([dept][code] [campus], e.g csci051 po): ");
                 String code = keyboard.nextLine().trim().toUpperCase();
 
                 try {
@@ -744,8 +744,8 @@ private static void showProgressMenu(Scanner keyboard,
                     System.out.println("2. Search courses");
                     System.out.println("3. Look up course prerequisites");
                     System.out.println("4. Generate 4-year schedule");
-                    System.out.println("5. Manage completed courses");
-                    System.out.println("6. View major/minor progress");
+                    System.out.println("5. Add/remove courses for your progress");
+                    System.out.println("6. Degree progress tracking");
                     System.out.println("0. Exit");
 
                     int choice = readChoice(keyboard, 6);
