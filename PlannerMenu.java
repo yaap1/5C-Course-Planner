@@ -541,7 +541,7 @@ public class PlannerMenu {
             if (choice == 0) {
                 return;
             } else if (choice == 1) {
-                System.out.print("Enter the course code ([dept][code] [campus], e.g csci051 po): ");
+                System.out.print("Enter the course code to add ([dept][code] [campus], e.g csci051 po): ");
                 String code = keyboard.nextLine().trim().toUpperCase();
 
                 try {
@@ -556,7 +556,7 @@ public class PlannerMenu {
                     System.out.println("Course not found in the catalog.");
                 }
             } else if (choice == 2) {
-                System.out.print("Enter the course code to remove: ");
+                System.out.print("Enter the course code to remove ([dept][code] [campus], e.g csci051 po): ");
                 String code = keyboard.nextLine().trim().toUpperCase();
 
                 if (student.removeCompletedCourse(code)) {
