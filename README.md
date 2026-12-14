@@ -43,6 +43,7 @@ We organized our application into separate classes based on their functionality.
 | `StudentProgress.java` | Uses a HashSet to store completed courses and supports adding, removing and checking completed courses. |
 | `ScheduleGenerator.java` | Generates personalized four-year schedules based on the selected major or minor, study track, completed courses and recorded prerequisite relationships. |
 
+This GitDiagram may also be helpful in understanding the overall structure of our application and how its different components are connected: https://gitdiagram.com/yaap1/5c-course-planner
 
 ## Example Usage
 
@@ -107,7 +108,7 @@ Scenario: Let's say Jack has completed CS51 and CS62 and wants to check his prog
 
 These are just a few examples of how to use our application. Our application can do much more, so make sure to explore the different features it offers!
 
-When searching for courses and manipulating schedules, make sure to follow the correct course code format where necessary. In general, the format consists of the department code, course number and college code. For example, `CSCI062 PO` and `csci054 po` are valid course codes, but `CSCI62 PO` (missing the leading zero before 62) and `CSCI062` (missing the college code) are not valid course codes.
+Note: When searching for courses and manipulating schedules, make sure to follow the correct course code format where necessary. In general, the format consists of the department code, course number and college code. For example, `CSCI062 PO` and `csci054 po` are valid course codes, but `CSCI62 PO` (missing the leading zero before 62) and `CSCI062` (missing the college code) are not valid course codes.
 
 ## JavaDoc Documentation
 
