@@ -86,7 +86,11 @@ The application displays the prerequisite chain and determines whether the recor
 
 The application generates a four-year schedule that excludes the previously completed courses and considers recorded prerequisites.
 
-### Example 4: Tracking progress of degree (feature #1 (Browse/search majors and minors) and feature #5 (Add/remove courses for your progress)). Let's say Jack has completed CS51 and CS62 and wants to check his progress towards the 'Human-Centered and Responsible Computing' track for CS majors. Here's what he would do to check his degree progress:
+### Example 4: Tracking progress of degree 
+
+uses feature #1 (Browse/search majors and minors) and feature #5 (Add/remove courses for your progress). 
+
+Scenario: Let's say Jack has completed CS51 and CS62 and wants to check his progress towards the 'Human-Centered and Responsible Computing' track for CS majors. Here's what he would do to check his degree progress:
 
 1. Select option 1 on main menu: Browse/search majors and minors
 2. Select option 1 to enter Majors
@@ -101,7 +105,9 @@ The application generates a four-year schedule that excludes the previously comp
 11. Select option 1 to view major/minor progress, and enter cs
 12. Select option 1 to view Computer Science major
 
+These are just a few examples of how to use our application. Our application can do much more, so make sure to explore the different features it offers!
 
+When searching for courses and manipulating schedules, make sure to follow the correct course code format where necessary. In general, the format consists of the department code, course number and college code. For example, `CSCI062 PO` and `csci054 po` are valid course codes, but `CSCI62 PO` (missing the leading zero before 62) and `CSCI062` (missing the college code) are not valid course codes.
 
 ## JavaDoc Documentation
 
