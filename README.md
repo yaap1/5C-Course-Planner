@@ -47,7 +47,7 @@ This GitDiagram may also be helpful in understanding the overall structure of ou
 
 ## Example Usage
 
-After running the application, the following main menu will appear:
+After launching the application by running the `FiveCCoursePlanner.java` class, the following main menu will appear:
 
 ```text
 Main menu:
