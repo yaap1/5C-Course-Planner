@@ -1,7 +1,3 @@
-// Problem 1: Current course catalog doesn't have its own dedicated "prerequisites" column, so we have to make our own. 
-// Problem 2: Even if we get the classes and prerequisites, some classes have multiple equivalent classes that could act
-// as prerequisites for another class, but right now we only permit a "and" structure and not an "or" structure for prerequisites. 
-
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -20,7 +16,7 @@ import java.util.HashSet;
  *
  * @author Jack
  * @author Ohemaa Yaa Premuh (Prerequisite eligibility checking
- * (meets prerequisite method), DFS prerequisite chain traversal 
+ * (meetsPrerequisites method), DFS prerequisite chain traversal 
  * (describePrerequisiteChain and buildPrerequisiteChain),
  * cycle detection, and testing)
  */
@@ -35,6 +31,12 @@ public class PrerequisiteGraph
         private int prerequisite;
         private int group;
 
+        /**
+         * Creates an edge representing a prerequisite relationship.
+         *
+         * @param prerequisite the vertex number of the prerequisite course
+         * @param group the group number of the prerequisite
+         */
         private Edge(int prerequisite, int group)
         {
             this.prerequisite = prerequisite;
@@ -54,6 +56,11 @@ public class PrerequisiteGraph
         private String notes;
         private boolean recorded;
 
+        /**
+         * Creates a vertex representing a course with no recorded prerequisite data.
+         *
+         * @param code the course code
+         */
         private Vertex(String code)
         {
             this.code = code;
@@ -81,6 +88,7 @@ public class PrerequisiteGraph
      *
      * @param filename the path to prerequisites.csv
      * @throws IOException if the file cannot be read or a row is malformed
+     * @throws IllegalArgumentException if a CSV row contains unclosed quotation marks
      */
     public PrerequisiteGraph(String filename) throws IOException
     {
@@ -93,11 +101,14 @@ public class PrerequisiteGraph
                 throw new IOException("The prerequisites file is empty.");
             }
 
+            // Read the header and remove the byte order mark if it is present
             String headerLine = input.nextLine();
             if (headerLine.startsWith("﻿"))
             {
                 headerLine = headerLine.substring(1);
             }
+
+            // Check that the CSV contains the expected prerequisite columns
             ArrayList<String> header = parseCsvLine(headerLine);
             if (header.size() < 3
                     || !header.get(0).equals("course")
@@ -107,6 +118,7 @@ public class PrerequisiteGraph
                 throw new IOException("Expected the header course,group,prerequisite,notes,source.");
             }
 
+            // Read and process each non-empty row in the CSV
             int lineNumber = 1;
             while (input.hasNextLine())
             {
@@ -114,6 +126,7 @@ public class PrerequisiteGraph
                 lineNumber++;
                 if (!line.trim().isEmpty())
                 {
+                    // Extract the course code, prerequisite group, prerequisite and notes
                     ArrayList<String> fields = parseCsvLine(line);
                     String course = fields.get(0).trim();
                     String group = fields.size() > 1 ? fields.get(1).trim() : "";
@@ -132,6 +145,7 @@ public class PrerequisiteGraph
                     }
                     else
                     {
+                        // Convert the group number to an integer before adding the prerequisite edge
                         int groupNumber;
                         try
                         {
@@ -276,6 +290,7 @@ public class PrerequisiteGraph
             return result;
         }
 
+        // Organize the prerequisite courses into groups based on their group numbers
         for (Edge edge : vertices.get(index).edges)
         {
             int position = groupNumbers.indexOf(edge.group);
@@ -312,15 +327,18 @@ public class PrerequisiteGraph
      * @return true if prerequisite data exists and all groups are satisfied
      */
     public boolean meetsPrerequisites(String course, StudentProgress student) {
+        // Return false if prerequisite information is unavailable
         if (!isRecorded(course)) {
             return false;
         }
 
         ArrayList<ArrayList<String>> groups = getPrerequisiteGroups(course);
 
+        // Check that every prerequisite group is satisfied (AND)
         for (ArrayList<String> group : groups) {
             boolean satisfied = false;
 
+            // Only one completed course within each group is needed (OR)
             for (String prerequisite : group) {
                 if (student.hasCompletedCourse(prerequisite)) {
                     satisfied = true;
@@ -328,11 +346,13 @@ public class PrerequisiteGraph
                 }
             }
 
+            // The student is not eligible if any prerequisite group is unsatisfied
             if (!satisfied) {
                 return false;
             }
         }
 
+        // All recorded prerequisite groups have been satisfied
         return true;
     }
 
@@ -344,9 +364,11 @@ public class PrerequisiteGraph
      * @return a description of the prerequisite chain
      */
     public String describePrerequisiteChain(String course) {
+        // Track courses on the current DFS path to detect cycles
         HashSet<String> path = new HashSet<>();
         StringBuilder result = new StringBuilder();
 
+        // Begin the recursive traversal at depth zero
         buildPrerequisiteChain(course, path, result, 0);
 
         return result.toString();
@@ -360,10 +382,10 @@ public class PrerequisiteGraph
      * @param result the prerequisite chain being constructed
      * @param depth the current depth of the traversal
      */
-    private void buildPrerequisiteChain(String course, HashSet<String> path,
-            StringBuilder result, int depth) {
+    private void buildPrerequisiteChain(String course, HashSet<String> path, StringBuilder result, int depth) {
 
-        String indent = "  ".repeat(depth);
+        // Indent each course according to its depth in the prerequisite chain
+        String indent = "  ".repeat(depth); // repeat() repeats the two spaces depth times
 
         // Prevent infinite recursion.
         if (path.contains(course)) {
@@ -379,6 +401,7 @@ public class PrerequisiteGraph
             return;
         }
 
+        // Add the current course to the DFS path before exploring its prerequisites
         path.add(course);
 
         ArrayList<ArrayList<String>> groups = getPrerequisiteGroups(course);
@@ -392,6 +415,7 @@ public class PrerequisiteGraph
                 groupDepth++;
             }
 
+            // Repeat two spaces groupDepth times to indent the prerequisite groups
             String groupIndent = "  ".repeat(groupDepth);
 
             for (int i = 0; i < groups.size(); i++) {
@@ -403,6 +427,7 @@ public class PrerequisiteGraph
                     result.append("\n");
                 }
 
+                // Recursively explore a single prerequisite or multiple alternatives
                 if (group.size() == 1) {
                     buildPrerequisiteChain(group.get(0), path,
                             result, groupDepth);
@@ -417,6 +442,7 @@ public class PrerequisiteGraph
             }
         }
 
+        // Remove the course when backtracking so it can appear in other prerequisite paths
         path.remove(course);
     }
 
@@ -437,6 +463,8 @@ public class PrerequisiteGraph
 
         String text;
         ArrayList<ArrayList<String>> groups = getPrerequisiteGroups(course);
+
+        // Distinguish courses with no prerequisites from those with recorded requirements
         if (groups.isEmpty())
         {
             text = course + " has no course prerequisites.";
@@ -444,6 +472,8 @@ public class PrerequisiteGraph
         else
         {
             text = course + " requires ";
+
+            // Join separate prerequisite groups using AND and alternatives within groups using OR
             for (int i = 0; i < groups.size(); i++)
             {
                 if (i > 0)
@@ -463,6 +493,7 @@ public class PrerequisiteGraph
             text += ".";
         }
 
+        // Append any additional catalog notes to the description
         String note = getNotes(course);
         if (!note.isEmpty())
         {
@@ -532,7 +563,7 @@ public class PrerequisiteGraph
     /**
      * Part 1 tests the graph structure on made-up course codes.
      * Part 2 loads the real prerequisites.csv and prints a few courses.
-     * @param args command-line arguments (not used)
+     * @param args optional path to the prerequisites CSV file
      * 
      */
     public static void main(String[] args)
