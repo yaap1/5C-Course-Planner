@@ -85,15 +85,15 @@ public class CourseSection{
      * @return professors
      */
     public ArrayList<String> getProfessors(){
-        return new ArrayList<>(professors); //a copy of the professors arrayList so the actual proffessors list cant be modified
+        return new ArrayList<>(professors); //Return a copy so the original professors list cannot be modified
     }
 
-    @Override
     /**
      * Returns a string representation of the CourseSection object.
      * 
      * @return String version of the CourseSection object
      */
+    @Override
     public String toString(){
         return "Section: " + this.sectionNumber + "\n" + "Meeting days: " + this.meetingDays 
         + "\n" + "Start time: " + this.startTime + "\n" + "End time: " + this.endTime + "\n" 
