@@ -277,11 +277,12 @@ public class PlannerMenu {
         }
     }
 
-    /** Keeps the original CS-major builder available to existing callers. 
-     * 
+    /**
+     * Builds the Computer Science major with five suggested study tracks.
+     *
      * @param catalog the catalog containing available courses
      * @return the Computer Science major
-     * 
+     * @throws IllegalArgumentException if a required course is missing from the catalog
      */
     public static Major createComputerScienceMajor(CourseCatalog catalog) {
         return ProgramCatalog.createComputerScienceMajor(catalog);

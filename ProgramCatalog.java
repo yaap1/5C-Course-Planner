@@ -9,13 +9,16 @@ import java.util.ArrayList;
 public class ProgramCatalog {
     private ArrayList<Major> programs;
 
-    /** Creates the six programs supported by this prototype.
-     * 
+    /**
+     * Creates the six programs supported by this prototype.
+     *
      * @param catalog the catalog containing available courses
-     * 
-    */
+     * @throws IllegalArgumentException if a required course is missing from the catalog
+     */
     public ProgramCatalog(CourseCatalog catalog) {
         programs = new ArrayList<>();
+
+        // Create and store the six supported majors and minors
         programs.add(createComputerScienceMajor(catalog));
         programs.add(createComputerScienceMinor(catalog));
         programs.add(createMathematicsMajor(catalog));
@@ -33,11 +36,16 @@ public class ProgramCatalog {
     */
     public ArrayList<Major> searchPrograms(String query, String type) {
         ArrayList<Major> matches = new ArrayList<>();
+
+        // Remove extra whitespace and convert the query to lowercase
         String text = query.trim().toLowerCase();
+
+        // Allow users to search for Computer Science using "CS"
         if (text.equals("cs")) {
             text = "computer science";
         }
 
+        // Find programs that match both the search query and the selected program type
         for (Major program : programs) {
             boolean matchesName = program.getName().toLowerCase().contains(text);
             boolean matchesType = type.equals("All") || program.getType().equals(type);
@@ -48,19 +56,23 @@ public class ProgramCatalog {
         return matches;
     }
 
-    /** Keeps the five existing CS major tracks. 
-     * 
+    /**
+     * Builds the Computer Science major with five suggested study tracks.
+     *
      * @param catalog the catalog containing available courses
      * @return the Computer Science major
-     * 
-    */
+     * @throws IllegalArgumentException if a required course is missing from the catalog
+     */
     public static Major createComputerScienceMajor(CourseCatalog catalog) {
         Major major = new Major("Computer Science");
+
+        // Add the foundation courses shared by all tracks in this program
         addFoundationCourses(major, catalog, new String[] {
             "CSCI051 PO", "CSCI054 PO", "CSCI062 PO",
             "CSCI101 PO", "CSCI105 PO", "CSCI140 PO"
         });
 
+        // Add the suggested study tracks and their associated courses
         major.addTrack("Software Engineering and Systems",
                 "Explore software projects, programming languages, databases, and operating systems.",
                 courseList(catalog, new String[] {
@@ -89,12 +101,22 @@ public class ProgramCatalog {
         return major;
     }
 
-    /** Builds smaller CS study themes for the minor. */
+    /**
+     * Builds three suggested Computer Science minor tracks.
+     *
+     * @param catalog the catalog containing available courses
+     * @return the Computer Science minor
+     * @throws IllegalArgumentException if a required course is missing from the catalog
+     */
     private static Major createComputerScienceMinor(CourseCatalog catalog) {
         Major minor = new Major("Computer Science", "Minor");
+
+        // Add the foundation courses shared by all tracks in this program
         addFoundationCourses(minor, catalog, new String[] {
             "CSCI051 PO", "CSCI054 PO", "CSCI062 PO"
         });
+
+        // Add the suggested study tracks and their associated courses
         minor.addTrack("Programming and Databases",
                 "Explore programming languages and database systems.",
                 courseList(catalog, new String[] {"CSCI131 HM", "CSCI133 HM"}));
@@ -107,14 +129,24 @@ public class ProgramCatalog {
         return minor;
     }
 
-    /** Builds Pomona's four math tracks and their requirement summaries. */
+    /**
+     * Builds Pomona's four mathematics tracks and their requirement summaries.
+     *
+     * @param catalog the catalog containing available courses
+     * @return the Mathematics major
+     * @throws IllegalArgumentException if a required course is missing from the catalog
+     */
     private static Major createMathematicsMajor(CourseCatalog catalog) {
         Major major = new Major("Mathematics");
         major.setTrackHeading("Official tracks");
+
+        // Add the foundation courses shared by all tracks in this program
         addFoundationCourses(major, catalog, new String[] {
             "MATH030 PO", "MATH031 PO", "MATH032 PO", "MATH060 PO",
             "MATH058 PO", "ECON057 PO", "MATH190 PO"
         });
+
+        // Add requirement summaries that apply to all tracks in the major
         major.addSharedRequirement("Single-variable calculus: complete BOTH "
                 + options(catalog, new String[] {"MATH030 PO", "MATH031 PO"}));
         major.addSharedRequirement("Multivariable or vector calculus: choose ONE of "
@@ -133,6 +165,7 @@ public class ProgramCatalog {
         major.addSharedRequirement("Distinction: excellent thesis plus at least two additional math courses numbered 120 or above for letter grades.");
         major.addSharedRequirement("Fall graduates are expected to finish the thesis on-cycle the year before graduation.");
 
+        // Add the General Mathematics track and its specific requirements
         major.addTrack("General Mathematics",
                 "Broad study across statistics, continuous mathematics, analysis, and algebra or combinatorics.",
                 courseList(catalog, new String[] {
@@ -159,6 +192,7 @@ public class ProgramCatalog {
                 }) + "; CS numbered above 50; or physics numbered above 100. Other related courses need approval.");
         major.addTrackRequirement(0, "Choose TWO additional mathematics courses numbered 120 or above.");
 
+        // Add the Pure Mathematics track and its specific requirements
         major.addTrack("Pure Mathematics",
                 "Study analysis, algebra, and geometry or topology, with further upper-division mathematics.",
                 courseList(catalog, new String[] {
@@ -182,6 +216,7 @@ public class ProgramCatalog {
         major.addTrackRequirement(1, "Choose TWO additional full-credit mathematics courses numbered 120 or above.");
         major.addTrackRequirement(1, "If MATH131 PO replaces the MATH101 PO transition requirement, choose THREE additional courses instead of two in the final group.");
 
+        // Add the Applied Mathematics track and its specific requirements
         major.addTrack("Applied Mathematics",
                 "Combine differential equations, probability, modeling, and mathematics related to other fields.",
                 courseList(catalog, new String[] {
@@ -209,6 +244,7 @@ public class ProgramCatalog {
                     "GEOL129 PO", "GEOL185 PO", "PHYS125 PO", "PHYS142 PO", "PHYS160 PO", "PHYS170 PO", "PHYS175 PO"
                 }));
 
+        // Add the Statistics track and its specific requirements
         major.addTrack("Statistics",
                 "Combine probability and statistical theory with data analysis and further mathematics.",
                 courseList(catalog, new String[] {
@@ -235,12 +271,22 @@ public class ProgramCatalog {
         return major;
     }
 
-    /** Builds three suggested mathematics minor tracks. */
+    /**
+     * Builds three suggested Mathematics minor tracks.
+     *
+     * @param catalog the catalog containing available courses
+     * @return the Mathematics minor
+     * @throws IllegalArgumentException if a required course is missing from the catalog
+     */
     private static Major createMathematicsMinor(CourseCatalog catalog) {
         Major minor = new Major("Mathematics", "Minor");
+
+        // Add the foundation courses shared by all tracks in this program
         addFoundationCourses(minor, catalog, new String[] {
             "MATH030 PO", "MATH031 PO", "MATH060 PO"
         });
+
+        // Add the suggested study tracks and their associated courses
         minor.addTrack("Discrete Mathematics",
                 "Explore proofs, combinatorics, and cryptography.",
                 courseList(catalog, new String[] {
@@ -259,14 +305,24 @@ public class ProgramCatalog {
         return minor;
     }
 
-    /** Adds the economics core and four suggested five-elective themes. */
+    /**
+     * Builds the Economics major with its core courses and four suggested elective themes.
+     *
+     * @param catalog the catalog containing available courses
+     * @return the Economics major
+     * @throws IllegalArgumentException if a required course is missing from the catalog
+     */
     private static Major createEconomicsMajor(CourseCatalog catalog) {
         Major major = new Major("Economics");
         major.setTrackHeading("Suggested elective themes");
+
+        // Add the foundation courses shared by all tracks in this program
         addFoundationCourses(major, catalog, new String[] {
             "ECON051 PO", "ECON052 PO", "ECON057 PO",
             "ECON101 PO", "ECON102 PO", "ECON107 PO", "MATH030 PO"
         });
+
+        // Add requirement summaries that apply to all tracks in the major
         major.addSharedRequirement("Introductory core: complete ALL THREE "
                 + options(catalog, new String[] {"ECON051 PO", "ECON052 PO", "ECON057 PO"}));
         major.addSharedRequirement("Intermediate core: complete BOTH "
@@ -283,6 +339,8 @@ public class ProgramCatalog {
         major.addSharedRequirement("Economics and the math requirement need letter grades; core courses require C- or better. At most one accounting elective may count.");
         major.addSharedRequirement("Placement may waive ECON051 PO or ECON052 PO; skipping BOTH requires an additional economics elective.");
         major.addSharedRequirement("An economics advisor is expected when declaring the major. Course approvals and exceptions are not checked here.");
+
+        // Add the four suggested elective paths and their associated courses
         major.addTrack("Finance and Markets",
                 "Five suggested electives in corporate finance, monetary policy, international macro, investments, and banking.",
                 courseList(catalog, new String[] {
@@ -306,10 +364,20 @@ public class ProgramCatalog {
         return major;
     }
 
-    /** Builds three suggested economics minor tracks. */
+    /**
+     * Builds three suggested Economics minor tracks.
+     *
+     * @param catalog the catalog containing available courses
+     * @return the Economics minor
+     * @throws IllegalArgumentException if a required course is missing from the catalog
+     */
     private static Major createEconomicsMinor(CourseCatalog catalog) {
         Major minor = new Major("Economics", "Minor");
+
+        // Add the foundation courses shared by all tracks in this program
         addFoundationCourses(minor, catalog, new String[] {"ECON051 PO", "ECON052 PO"});
+
+        // Add the suggested study tracks and their associated courses
         minor.addTrack("Finance and Markets",
                 "Explore corporate finance and monetary policy.",
                 courseList(catalog, new String[] {"ECON157 PO", "ECON152 PO"}));
@@ -324,16 +392,32 @@ public class ProgramCatalog {
         return minor;
     }
 
-    /** Looks up exact CSV codes and returns the matching Course objects. */
+    /**
+     * Looks up exact CSV codes and returns the matching Course objects.
+     *
+     * @param catalog the catalog containing available courses
+     * @param codes the course codes to look up
+     * @return a list of the matching Course objects
+     * @throws IllegalArgumentException if a course code is not found in the catalog
+     */
     private static ArrayList<Course> courseList(CourseCatalog catalog, String[] codes) {
         ArrayList<Course> courses = new ArrayList<>();
+
+        // Retrieve the Course object associated with each course code
         for (String code : codes) {
             courses.add(catalog.getCourse(code));
         }
         return courses;
     }
 
-    /** Keeps exact catalog codes visible even when they are absent from the CSV. */
+    /**
+     * Creates a string of course code options and identifies courses
+     * that are not available in the CSV.
+     *
+     * @param catalog the catalog containing available courses
+     * @param codes the course codes to display
+     * @return a string of course codes separated by semicolons
+     */
     private static String options(CourseCatalog catalog, String[] codes) {
         ArrayList<Course> available = catalog.getCourses();
         String result = "";
@@ -345,10 +429,14 @@ public class ProgramCatalog {
                     break;
                 }
             }
+
+            // Separate the course codes using semicolons
             if (!result.isEmpty()) {
                 result += "; ";
             }
             result += code;
+
+            // Indicate when a course is not available in the CSV
             if (!found) {
                 result += " [not in CSV]";
             }
@@ -356,9 +444,16 @@ public class ProgramCatalog {
         return result;
     }
 
-    /** Adds shared starting-course examples, not an official requirement list. */
-    private static void addFoundationCourses(Major program, CourseCatalog catalog,
-                                              String[] codes) {
+    /**
+     * Adds shared starting-course examples, not an official requirement list.
+     *
+     * @param program the major or minor to add foundation courses to
+     * @param catalog the catalog containing available courses
+     * @param codes the course codes of the foundation courses
+     * @throws IllegalArgumentException if a course code is not found in the catalog
+     */
+    private static void addFoundationCourses(Major program, CourseCatalog catalog, String[] codes) {
+        // Look up each course and add it to the program's foundation courses
         for (String code : codes) {
             program.addFoundationCourse(catalog.getCourse(code));
         }
