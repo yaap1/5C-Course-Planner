@@ -33,6 +33,7 @@ public class Major {
      * 
      * @param name the name of the academic program
      * @param type the type of program (Major or Minor)
+     * @throws IllegalArgumentException if the type is not Major or Minor
      */
     public Major(String name, String type) {
         if (!type.equals("Major") && !type.equals("Minor")) {
@@ -197,7 +198,7 @@ public class Major {
      * Returns a copy of one track's course list.
      *
      * @param index the track index
-     * @return the suggested courses in that track s
+     * @return the suggested courses in that track
      */
     public ArrayList<Course> getTrackCourses(int index) {
         return new ArrayList<>(courseTracks.get(index));
