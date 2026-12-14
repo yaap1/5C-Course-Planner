@@ -742,7 +742,7 @@ private static void showProgressMenu(Scanner keyboard,
                     System.out.println("\nMain menu:");
                     System.out.println("1. Browse/search majors and minors");
                     System.out.println("2. Search courses");
-                    System.out.println("3. Look up course prerequisites");
+                    System.out.println("3. Look up course prerequisites (currently for CS only)");
                     System.out.println("4. Generate 4-year schedule");
                     System.out.println("5. Add/remove courses for your progress");
                     System.out.println("6. Degree progress tracking");
