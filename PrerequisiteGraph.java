@@ -366,7 +366,7 @@ public class PrerequisiteGraph
     public String describePrerequisiteChain(String course) {
         // Track courses on the current DFS path to detect cycles
         HashSet<String> path = new HashSet<>();
-        StringBuilder result = new StringBuilder();
+        StringBuilder result = new StringBuilder(); // Stores and builds the prerequisite chain as a string
 
         // Begin the recursive traversal at depth zero
         buildPrerequisiteChain(course, path, result, 0);
@@ -387,15 +387,16 @@ public class PrerequisiteGraph
         // Indent each course according to its depth in the prerequisite chain
         String indent = "  ".repeat(depth); // repeat() repeats the two spaces depth times
 
-        // Prevent infinite recursion.
+        // Prevent infinite recursion if the course already exists on the current DFS path
         if (path.contains(course)) {
             result.append(indent + course + " (cycle detected)\n");
             return;
         }
 
+        // Add the current course to the prerequisite chain
         result.append(indent + course + "\n");
 
-        // Check whether prerequisite data exists.
+        // Stop exploring this path if prerequisite data for the course is unavailable
         if (!isRecorded(course)) {
             result.append(indent + "  (Prerequisite data unavailable)\n");
             return;
@@ -404,12 +405,16 @@ public class PrerequisiteGraph
         // Add the current course to the DFS path before exploring its prerequisites
         path.add(course);
 
+        // Retrieve the prerequisite groups for the current course
+        // All groups must be satisfied, but only one course within each group is required
         ArrayList<ArrayList<String>> groups = getPrerequisiteGroups(course);
 
+        // Only continue exploring if the course has prerequisites
         if (!groups.isEmpty()) {
-            // Only display "Requires all of" for multiple groups.
+            // Increase the depth so prerequisites appear below the current course
             int groupDepth = depth + 1;
 
+            // Display "Requires all of" if there are multiple prerequisite groups (AND)
             if (groups.size() > 1) {
                 result.append(indent + "  Requires all of:\n");
                 groupDepth++;
@@ -418,8 +423,10 @@ public class PrerequisiteGraph
             // Repeat two spaces groupDepth times to indent the prerequisite groups
             String groupIndent = "  ".repeat(groupDepth);
 
+            // Iterate through each prerequisite group
             for (int i = 0; i < groups.size(); i++) {
 
+                // get the courses in the current prerequisite group
                 ArrayList<String> group = groups.get(i);
 
                 // Add a blank line between prerequisite groups.
@@ -427,13 +434,17 @@ public class PrerequisiteGraph
                     result.append("\n");
                 }
 
-                // Recursively explore a single prerequisite or multiple alternatives
+                 // If the group contains only one course then that course is required
                 if (group.size() == 1) {
+
+                    // Recursively explore the prerequisites of the required course
                     buildPrerequisiteChain(group.get(0), path,
                             result, groupDepth);
                 } else {
+                    // If the group contains multiple courses, only one is required (OR)
                     result.append(groupIndent + "Requires one of:\n");
 
+                    // Recursively explore the prerequisites of each alternative course
                     for (String prerequisite : group) {
                         buildPrerequisiteChain(prerequisite, path,
                                 result, groupDepth + 1);
@@ -442,7 +453,9 @@ public class PrerequisiteGraph
             }
         }
 
-        // Remove the course when backtracking so it can appear in other prerequisite paths
+        // Remove the course from the current DFS path when backtracking
+        // This allows the same course to appear in other prerequisite paths
+        // without incorrectly identifying it as a cycle
         path.remove(course);
     }
 
