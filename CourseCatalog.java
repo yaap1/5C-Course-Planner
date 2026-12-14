@@ -24,7 +24,7 @@ public class CourseCatalog {
      * Repeated sections, rooms, and instructors become additional CourseSections.
      *
      * @param filename the path to fall_2026_course_schedule.csv
-     * @throws IOException if the file cannot be read or its header is unexpected
+     * @throws IOException if the file cannot be read or has an unexpected header or number of columns
      * @throws IllegalArgumentException if a CSV row has unmatched quotation marks
      */
     public CourseCatalog(String filename) throws IOException {
