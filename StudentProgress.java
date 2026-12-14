@@ -51,7 +51,7 @@ public class StudentProgress {
      * @return a HashSet containing all completed course codes
      */
     public HashSet<String> getCompletedCourses() {
-        return new HashSet<>(completedCourses); //return a copy so other classes cant modify the hashset
+        return new HashSet<>(completedCourses); //return a copy so other classes cant modify the original hashset
     }
 
     /**
