@@ -31,16 +31,19 @@ public class CourseCatalog {
         courses = new ArrayList<>();
         courseMap = new HashMap<>();
 
+        // Open the CSV file and check that it is not empty
         try (Scanner input = new Scanner(new File(filename), "UTF-8")) {
             if (!input.hasNextLine()) {
                 throw new IOException("The CSV file is empty.");
             }
 
-            // Remove an optional UTF-8 byte-order mark before reading the header.
+            // Remove any extra encoding character at the start of the file
             String headerLine = input.nextLine();
             if (headerLine.startsWith("\uFEFF")) {
                 headerLine = headerLine.substring(1);
             }
+
+            // Check that the CSV contains the right columns
             ArrayList<String> header = parseCsvLine(headerLine);
             if (header.size() < 12
                     || !header.get(0).equals("course_number")
@@ -50,14 +53,16 @@ public class CourseCatalog {
                 throw new IOException("Expected the supplied course schedule CSV header.");
             }
 
+            // read each row in the csv
             while (input.hasNextLine()) {
                 String line = input.nextLine();
-                if (!line.trim().isEmpty()) {
+                if (!line.trim().isEmpty()) { //skip empty lines
                     ArrayList<String> fields = parseCsvLine(line);
-                    if (fields.size() != header.size()) {
+                    if (fields.size() != header.size()) { // Make sure the row has the correct number of columns
                         throw new IOException("Unexpected number of columns in CSV row.");
                     }
 
+                    // Extract the course and section information from the row.
                     String code = fields.get(0).trim();
                     String title = fields.get(1).trim();
                     String department = fields.get(2).trim();
@@ -71,20 +76,27 @@ public class CourseCatalog {
                     String room = fields.get(11).trim();
                     String comments = fields.size() > 12 ? fields.get(12).trim() : "";
 
+                    // Only create a new Course object if the course does not exist
+                    // This prevents duplicate courses from being added
                     Course course = findCourse(code);
                     if (course == null) {
-                        // Descriptions/prerequisites are unknown in this CSV.
+                        // Descriptions/prerequisites are unknown in this CSV
                         course = new Course(code, title, department, college,
                                             comments, new ArrayList<String>());
-                        courses.add(course);
+                        courses.add(course); //add the course to the arraylist
                         courseMap.put(code, course); //put the course in the hashmap
                     }
 
+                    // Create a list of professors for this section
                     ArrayList<String> professors = new ArrayList<>();
                     if (!instructor.isEmpty()) {
                         professors.add(instructor);
                     }
+
+                    // Combine the building and room into one location
                     String location = (building + " " + room).trim();
+
+                    // Add the section to the existing or newly created course
                     course.addSection(new CourseSection(sectionNumber, professors,
                             days, beginTime, endTime, location));
                 }
@@ -144,7 +156,7 @@ public class CourseCatalog {
     /**
      * Splits one CSV row while keeping quoted commas and escaped quotes intact.
      * The supplied CSV has one complete record per line. Multiline quoted fields
-     * are deliberately unsupported and produce an error rather than wrong data.
+     * are deliberately not supported and produce an error rather than wrong data.
      *
      * @param line one complete line from the CSV file
      * @return the fields in their original column order
@@ -152,31 +164,42 @@ public class CourseCatalog {
      */
     private ArrayList<String> parseCsvLine(String line) {
         ArrayList<String> fields = new ArrayList<>();
+
+        // Builds the current field one character at a time
         StringBuilder field = new StringBuilder();
+
+        // Keeps track of whether we are inside quotation marks
         boolean insideQuotes = false;
 
         for (int i = 0; i < line.length(); i++) {
             char character = line.charAt(i);
             if (character == '"') {
+
+                // Two consecutive quotes inside a quoted field represent one quote
                 if (insideQuotes && i + 1 < line.length()
                         && line.charAt(i + 1) == '"') {
                     field.append('"');
-                    i++; // Two quotes inside a quoted field represent one quote.
+                    i++; // Skip the second quotation mark
                 } else {
                     insideQuotes = !insideQuotes;
                 }
             } else if (character == ',' && !insideQuotes) {
+                // A comma outside quotation marks separates two fields
                 fields.add(field.toString());
+
+                // Clear the current field before starting the next one
                 field.setLength(0);
             } else {
+                // Add the character to the current field
                 field.append(character);
             }
         }
 
+         // Check that all quotation marks were properly closed
         if (insideQuotes) {
             throw new IllegalArgumentException("Unclosed quoted field in CSV row.");
         }
-        fields.add(field.toString()); // Also preserves an empty final column.
+        fields.add(field.toString()); // Add the last field, since it is not followed by a comma
         return fields;
     }
 }
