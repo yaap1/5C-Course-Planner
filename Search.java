@@ -26,7 +26,7 @@ public class Search {
     /**
      * Finds courses whose course code contains the query.
      *
-     * @param query the course code (or fragment) to search for
+     * @param query the course code or fragment to search for
      * @return matching courses, or an empty list if the query is null/empty
      */
     public ArrayList<Course> searchByCourseCode(String query) {
@@ -84,7 +84,7 @@ public class Search {
      * Finds courses that have at least one section taught by an instructor
      * whose name exactly matches the query.
      *
-     * @param query the instructor name (or fragment) to search for
+     * @param query the instructor name to search for
      * @return matching courses, or an empty list if the query is null/empty
      */
     public ArrayList<Course> searchByInstructor(String query) {
@@ -102,7 +102,7 @@ public class Search {
 
     /**
      * Finds instructors whose names contain the query.
-     * @param query the instructor name to search for
+     * @param query the instructor name or fragment to search for
      * @return a sorted ArrayList of matching instructor names without duplicates
      */
     public ArrayList<String> searchInstructorNames(String query) {
@@ -135,7 +135,7 @@ public class Search {
      * Returns true if any section of the course has an exact instructor match.
      * 
      * @param course the course to check
-     * @param query the instructor name (or fragment) to search for
+     * @param query the instructor name to search for
      * @return true if at least one section has a matching professor, false otherwise
      */
     private boolean hasMatchingInstructor(Course course, String query){
@@ -170,6 +170,10 @@ public class Search {
     /**
      * Returns true if text contains query, ignoring case.
      * Null text does not match.
+     *
+     * @param text the text being searched
+     * @param query the text to search for
+     * @return true if the text contains the query, false otherwise
      */
     private boolean containsIgnoreCase(String text, String query) {
         if (text == null) {
@@ -179,7 +183,10 @@ public class Search {
     }
 
     /**
-     * Returns true if the query is null or only whitespace.
+     * Checks whether the query is null, empty or contains only whitespace.
+     *
+     * @param query the query being checked
+     * @return true if the query is blank, false otherwise
      */
     private boolean isBlank(String query) {
         return query == null || query.trim().isEmpty();
@@ -190,6 +197,7 @@ public class Search {
      * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
+        // Create a sample course catalog for testing
         ArrayList<Course> catalog = new ArrayList<>();
 
         Course cs62 = new Course("CSCI062 PO", "Data Structures Adv Programming",
@@ -212,6 +220,7 @@ public class Search {
 
         Search search = new Search(catalog);
 
+        // Test searches by course code, title, department and instructor
         System.out.println("code 062 -> " + search.searchByCourseCode("062").size()
                 + " (expect 1)");
         System.out.println("title Data Structures -> " + search.searchByTitle("Data Structures").size()
