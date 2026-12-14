@@ -13,17 +13,17 @@ The 5C Course Planner is a Java-based application designed to help students at P
 
 ## Features
 
-- **Browse majors and minors:** Explore Computer Science, Mathematics and Economics majors and minors, view their foundation courses and academic requirements, and select study tracks based on areas of interest.
+- **Browse majors and minors:** Explore Computer Science, Mathematics and Economics majors and minors, view their core courses and academic requirements, and select study tracks based on areas of interest.
 
-- **Course search:** Search for courses across the 5Cs by course code, title, department or instructor. The application supports partial searches and displays matching courses, sections, instructors, meeting days, times and locations. When searching by instructor, users can select a specific instructor from a list of matching names.
+- **Course search:** Search for courses across the 5Cs by course code, title, department or instructor. The application supports partial searches and displays matching courses, sections, instructors, meeting days, times and locations. 
 
-- **Prerequisite lookup:** View direct and indirect course prerequisites (prerequisites of a course and prerequisites of its prerequisites). For example, CS140 requires CS62 (direct prerequisite), and CS62 requires CS51 or an equivalent introductory course (indirect prerequisite of CS140). The application distinguishes between prerequisites that must all be satisfied (AND) and alternative prerequisite options (OR).
+- **Prerequisite lookup (CS only):** View direct and indirect course prerequisites (prerequisites of a course and prerequisites of its prerequisites). For example, CS140 requires CS62 (direct prerequisite), and CS62 requires CS51 or an equivalent introductory course (indirect prerequisite of CS140). The application distinguishes between prerequisites that must all be satisfied (AND) and alternative prerequisite options (OR).
 
-- **Schedule generation:** Generate a four-year schedule based on the selected major or minor, study track, completed courses and recorded prerequisites. The application distributes courses across eight semesters, excludes previously completed courses and attempts to schedule prerequisites before dependent courses. Courses that cannot be scheduled are displayed separately.
+- **Generate 4-year schedule:** Generate a four-year schedule based on the selected major or minor, study track, completed courses and recorded prerequisites. The application distributes courses across eight semesters, excludes previously completed courses and attempts to schedule prerequisites before dependent courses. Courses that cannot be scheduled are displayed separately.
 
-- **Completed course management:** Add, remove and view completed courses during the current session. The application validates course codes against the course catalog and prevents duplicate entries. Completed courses are used in prerequisite checking, schedule generation and progress tracking.
+- **Add/remove courses for your progress:** Add, remove and view completed courses during the current session. The application validates course codes against the course catalog and prevents duplicate entries. Completed courses are used in prerequisite checking, schedule generation and progress tracking.
 
-- **Progress tracking:** View completed and remaining foundation courses (core courses associated with a major or minor) and track courses (courses associated with the selected area of specialization). The application displays the number of completed courses, total required courses and completion percentages for both categories.
+- **Degree progress tracking:** Select track in feature #1 (Browse majors and minors), select specific track, then exit and enter Degree progress tracking feature. View completed and remaining core courses (courses associated with a major or minor) and track courses (courses associated with the selected area of specialization). The application displays the number of completed courses, total required courses and completion percentages for both categories.
 
 ## Project Structure
 
@@ -43,37 +43,6 @@ We organized our application into separate classes based on their functionality.
 | `StudentProgress.java` | Uses a HashSet to store completed courses and supports adding, removing and checking completed courses. |
 | `ScheduleGenerator.java` | Generates personalized four-year schedules based on the selected major or minor, study track, completed courses and recorded prerequisite relationships. |
 
-## How to Run the Application
-
-Make sure you have the Java Development Kit (JDK) installed.
-
-1. Clone the GitHub repository:
-
-   ```bash
-   git clone https://github.com/yaap1/5C-Course-Planner.git
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
-   cd 5C-Course-Planner
-   ```
-
-3. Compile the Java files:
-
-   ```bash
-   javac *.java
-   ```
-
-4. Run the application:
-
-   ```bash
-   java FiveCCoursePlanner
-   ```
-
-Alternatively, open the project in VS Code and run the main method in `FiveCCoursePlanner.java`.
-
-Make sure `fall_2026_course_schedule.csv` and `prerequisites.csv` are in the project directory.
 
 ## Example Usage
 
@@ -83,11 +52,12 @@ After running the application, the following main menu will appear:
 Main menu:
 1. Browse/search majors and minors
 2. Search courses
-3. Look up course prerequisites
+3. Look up course prerequisites (currently for CS only)
 4. Generate 4-year schedule
-5. Manage completed courses
-6. View major/minor progress
+5. Add/remove courses for your progress
+6. Degree progress tracking
 0. Exit
+Enter your choice: 
 ```
 
 ### Example 1: Searching for a Course
@@ -115,6 +85,23 @@ The application displays the prerequisite chain and determines whether the recor
 5. Select the Artificial Intelligence and Machine Learning track.
 
 The application generates a four-year schedule that excludes the previously completed courses and considers recorded prerequisites.
+
+### Example 4: Tracking progress of degree (feature #1 (Browse/search majors and minors) and feature #5 (Add/remove courses for your progress)). Let's say Jack has completed CS51 and CS62 and wants to check his progress towards the 'Human-Centered and Responsible Computing' track for CS majors. Here's what he would do to check his degree progress:
+
+1. Select option 1 on main menu: Browse/search majors and minors
+2. Select option 1 to enter Majors
+3. Enter subject name (CS)
+4. Select option 5: Human-Centered and Responsible Computing
+5. Enter 0 until you are back at the main menu
+6. Select option 5: Add/remove courses for your progress
+7. Select option 1: Add a completed course, and enter CSCI051 PO
+8. Repeat above step for CSCI062 PO
+9. Enter 0 to return to main menu
+10. Select option 6: Degree progress tracking
+11. Select option 1 to view major/minor progress, and enter cs
+12. Select option 1 to view Computer Science major
+
+
 
 ## JavaDoc Documentation
 
