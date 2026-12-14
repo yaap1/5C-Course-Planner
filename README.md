@@ -115,5 +115,3 @@ Note: When searching for courses and manipulating schedules, make sure to follow
 The generated JavaDoc documentation describes the classes and methods used in the application.
 
 [View JavaDoc Documentation](docs/index.html)
-
-To view the documentation locally, open `docs/index.html` in a web browser.
